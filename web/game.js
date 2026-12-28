@@ -12,7 +12,7 @@ const EN={'Halka kur, içindekini topla':'Close a loop, take what is inside','Ar
   'Kral ':'King ','Sen':'You','İlmek ':'Loops ','  Söküm ':'  Cuts ',' söküldü':' is cut','Tıkla':'Click','Boşluk':'Space','Rekor ':'Best ','Başla':'Start','Yılanını seç, dokun':'Pick your snake and tap','Yılanına tıkla, sonra Başla':'Click your snake, then Start',
   'Yeni rekor!':'New record!','Söküldün':'Unraveled','Boy':'Length','En iyi sıra':'Best rank','Söküm':'Cuts','İlmek':'Loops','Rekor':'Record','Tekrar':'Again','Yılan seç':'Pick snake','Mola':'Paused','Dokun: Devam':'Tap: Resume','Tıkla: Devam  Esc: Çık':'Click: Play  Esc: Quit',
   'Mırmır Kedi':'Purry Cat','Ponpon Panda':'Pompom Panda','Vırak Kurbağa':'Ribbit Frog','Pamuk Tavşan':'Cotton Bunny','Alev Ejderha':'Blaze Dragon','Vızvız Arı':'Buzzy Bee','Dişli Köpekbalığı':'Toothy Shark','Pembiş Aksolotl':'Pinky Axolotl'};
-const T=s=>lang==='tr'?s:EN[s]||s;
+const say=s=>lang==='tr'?s:EN[s]||s;
 function setLang(v){lang=v;document.documentElement.lang=v;for(const e of document.querySelectorAll('[data-tr]'))e.innerHTML=e.dataset[v]}
 setLang(lang);
 
@@ -44,7 +44,7 @@ const panel=(x,y,w,h)=>{g.fillStyle='#2a1410';g.fillRect(x-3,y-3,w+6,h+6);g.fill
 const TOUCH=matchMedia('(pointer:coarse)').matches,BX=54,BY=VH-66,SX=56,SW=66;   // boost button, face strip
 let was=0,sim,mode='title',sel=(store.skin||0)%M.skins.length,cam={x:0,y:0},fx=[],shown=[],lb=[],over=null,frame=0,eatN=0,toast=null,view=[0,0],reign=0,turn=null,then=0,arrow=null;
 const newDemo=()=>{sim=new Sim(Date.now()%1e6+1,0,true)};newDemo();
-function start(){sim=new Sim(Date.now()%1e6+1,sel);mode='play';fx=[];toast={t:110,s:T('Halka kur, içindekini topla')};was=reign=0;play('ok');store.skin=sel;save()}
+function start(){sim=new Sim(Date.now()%1e6+1,sel);mode='play';fx=[];toast={t:110,s:say('Halka kur, içindekini topla')};was=reign=0;play('ok');store.skin=sel;save()}
 const U=R.unit;
 function drawWorld(al){
   const f=sim.snakes[0].alive||mode!=='title'?sim.snakes[0]:sim.ranking()[0]||sim.snakes[0];
@@ -69,7 +69,7 @@ function drawWorld(al){
     if(e.k==='die'){g.globalAlpha=1-p;for(let i=0;i<8;i++){const a=i*Math.PI/4+e.c,d=10+p*60;spr(6,6,e.x-ox+Math.cos(a)*d,e.y-oy+Math.sin(a)*d,14,a+p*3)}g.globalAlpha=1}
     if(e.k==='puff'){g.globalAlpha=.75*(1-p);spr(6,6,e.x-ox,e.y-oy,15*(1-p*.6),p*2);g.globalAlpha=1}
     if(e.k==='num'){g.globalAlpha=Math.min(1,2-2*p);text(e.s,e.x-ox,e.y-oy-p*36,3,'#7a1c1f',1);g.globalAlpha=1}}
-  for(const s of shown)if(s.id||sim.demo){const h=lerpPath(s,(1-al)*(s.boost?2:1)),x=h[0]-ox,y=h[1]-oy;if(vis(h[0],h[1],0))text(lb[0]===s?T('Kral ')+s.name:s.name,x,y-s.r*(lb[0]===s?3.5:1.9)-14,1,lb[0]===s?'#7a1c1f':'#2a1410',1)}}
+  for(const s of shown)if(s.id||sim.demo){const h=lerpPath(s,(1-al)*(s.boost?2:1)),x=h[0]-ox,y=h[1]-oy;if(vis(h[0],h[1],0))text(lb[0]===s?say('Kral ')+s.name:s.name,x,y-s.r*(lb[0]===s?3.5:1.9)-14,1,lb[0]===s?'#7a1c1f':'#2a1410',1)}}
 function lerpPath(s,back){const L=s.px.length-1,i=Math.floor(back),f=back-i,a=Math.max(0,L-i),b=Math.max(0,a-1);return[(s.px[a]*(1-f)+s.px[b]*f)/U,(s.py[a]*(1-f)+s.py[b]*f)/U]}
 function snake(s,back,ox,oy,vis){const P=[],w=s.r*C/27,pat=M.skins[s.skin].pattern,ghost=!sim.demo&&sim.tick-s.tick0<R.shield;g.globalAlpha=ghost?.55+.15*Math.sin(frame*.5):1;   // see-through: cannot hit or be hit yet
   for(let i=0;i<s.n;i++){if(s.px.length-1-back-i*R.gap<0)break;P.push(lerpPath(s,back+i*R.gap))}
@@ -91,15 +91,15 @@ function kingArrow(p){const k=lb[0];if(!p.alive||!k||k===p||!k.alive)return;
   const a=turn,d=p.r+100,c=Math.cos(a),q=Math.sin(a);arrow=[x+c*d,y+q*d];
   spr(7,1,x+c*(d-40),y+q*(d-40),52);spr(6,5,x+c*(d-40),y+q*(d-40)-1,38);spr(7,0,x+c*d,y+q*d,42,a)}
 function hud(){const p=sim.snakes[0];kingArrow(p);
-  g.fillStyle='rgba(240,217,168,.88)';g.fillRect(10,10,132,50);text(p.mass+' cm',20,18,3,'#7a1c1f');text(T('İlmek ')+p.loops+T('  Söküm ')+p.kills,20,46,1);
+  g.fillStyle='rgba(240,217,168,.88)';g.fillRect(10,10,132,50);text(p.mass+' cm',20,18,3,'#7a1c1f');text(say('İlmek ')+p.loops+say('  Söküm ')+p.kills,20,46,1);
   const L=lb.slice(0,5),me=lb.indexOf(p);if(me>4)L.push(p);
   g.fillStyle='rgba(240,217,168,.88)';g.fillRect(VW-150,10,140,L.length*17+8);
-  spr(6,5,VW-166,24,28);L.forEach((s,i)=>{const y=17+i*17,c=s===p?'#b8322a':'#2a1410';text((i<5?i+1:me+1)+' '+T(s.name),VW-142,y,s===p?1.5:1.5,c);text(''+s.mass,VW-16,y,1.5,c,2)});
+  spr(6,5,VW-166,24,28);L.forEach((s,i)=>{const y=17+i*17,c=s===p?'#b8322a':'#2a1410';text((i<5?i+1:me+1)+' '+say(s.name),VW-142,y,s===p?1.5:1.5,c);text(''+s.mass,VW-16,y,1.5,c,2)});
   const mw=84,mh=63,x=VW-mw-10,y=VH-mh-10;g.fillStyle='rgba(42,20,16,.75)';g.fillRect(x-2,y-2,mw+4,mh+4);g.fillStyle='#d9bd8b';g.fillRect(x,y,mw,mh);
   for(const s of shown){g.fillStyle=`rgb(${M.skins[s.skin].rgb})`;const z=s===p?5:3;g.fillRect(x+s.x/U/R.w*mw-z/2,y+s.y/U/R.h*mh-z/2,z,z)}
   if(lb[0]&&lb[0].alive)spr(6,5,x+lb[0].x/U/R.w*mw,y+lb[0].y/U/R.h*mh-7,20);
   // the boost button is always in view: it sinks while held and fades when there is no yarn left to burn
-  if(!TOUCH){g.globalAlpha=p.mass>R.minBoost?1:.35;spr(6,7,BX,BY,p.boost?64:74);g.globalAlpha=1;text(mouse?T('Tıkla'):T('Boşluk'),BX,BY+42,1.5,'#2a1410',1)}
+  if(!TOUCH){g.globalAlpha=p.mass>R.minBoost?1:.35;spr(6,7,BX,BY,p.boost?64:74);g.globalAlpha=1;text(mouse?say('Tıkla'):say('Boşluk'),BX,BY+42,1.5,'#2a1410',1)}
   if(toast){g.globalAlpha=Math.min(1,toast.t/15);const w=toast.s.length*12+24;g.fillStyle='#2a1410';g.fillRect(VW/2-w/2,VH-58,w,32);text(toast.s,VW/2,VH-49,2,'#f0d9a8',1);g.globalAlpha=1}}
 function title(){
   panel(190,16,260,88);text('İLMEK',VW/2,42,7,'#b8322a',1,true);
@@ -108,15 +108,15 @@ function title(){
     const x=t-82;return[hx-42-x,hy-58+26*(1-Math.cos(x/62))+Math.sin(x*.05-frame*.13)*4*Math.min(1,x/40)]};
   for(let i=9;i>0;i--){const p=pt(i*24),q=pt(i*24-6),a=Math.atan2(q[1]-p[1],q[0]-p[0]);if(i===9)spr(4,sel,p[0]-Math.cos(a)*34,p[1]-Math.sin(a)*34,64,a);spr(s.pattern[i%s.pattern.length],sel,p[0],p[1],i>6?78-(i-6)*7:78,a)}
   face('portraits',sel,hx,hy+4,136,Math.PI/2);
-  T(s.name).split(' ').forEach((n,i)=>text(n,488,150+i*32,i?2:3,i?'#2a1410':'#b8322a',1));
-  if(store.best)text(T('Rekor ')+store.best+' cm',488,208,1.5,'#2a1410',1);
-  g.fillStyle='#7a1c1f';g.fillRect(400,238,176,44);g.fillStyle=frame%60<42?'#b8322a':'#d0483c';g.fillRect(400,234,176,44);text(T('Başla'),488,246,3,'#fff0c4',1);
+  say(s.name).split(' ').forEach((n,i)=>text(n,488,150+i*32,i?2:3,i?'#2a1410':'#b8322a',1));
+  if(store.best)text(say('Rekor ')+store.best+' cm',488,208,1.5,'#2a1410',1);
+  g.fillStyle='#7a1c1f';g.fillRect(400,238,176,44);g.fillStyle=frame%60<42?'#b8322a':'#d0483c';g.fillRect(400,234,176,44);text(say('Başla'),488,246,3,'#fff0c4',1);
   for(let i=0;i<M.skins.length;i++){const x=SX+SW*i+SW/2,on=i===sel;if(on){g.fillStyle='#b8322a';g.fillRect(x-35,312,70,82);g.fillStyle='#ffd257';g.fillRect(x-32,315,64,76)}
     face('faces',i,x,354+(on?Math.sin(frame*.2)*3:0),on?66:54,Math.PI/2,(frame+i*23)%130<5)}
-  text(TOUCH?T('Yılanını seç, dokun'):T('Yılanına tıkla, sonra Başla'),VW/2,424,1.5,'#2a1410',1)}
-function gameover(){panel(150,96,340,290);text(over.rec?T('Yeni rekor!'):T('Söküldün'),VW/2,126,4,'#b8322a',1);
-  [['Boy',over.best+' cm'],['En iyi sıra',over.rank+'.'],['Söküm',over.kills],['İlmek',over.loops],['Rekor',store.best+' cm']].forEach(([a,b],i)=>{text(T(a),184,184+i*27,2);text(''+b,456,184+i*27,2,'#7a1c1f',2)});
-  for(const [x,s,c] of [[168,'Tekrar','#b8322a'],[326,'Yılan seç','#2b4a86']]){g.fillStyle='#2a1410';g.fillRect(x,331,146,40);g.fillStyle=c;g.fillRect(x,328,146,40);text(T(s),x+73,341,2,'#fff0c4',1)}
+  text(TOUCH?say('Yılanını seç, dokun'):say('Yılanına tıkla, sonra Başla'),VW/2,424,1.5,'#2a1410',1)}
+function gameover(){panel(150,96,340,290);text(over.rec?say('Yeni rekor!'):say('Söküldün'),VW/2,126,4,'#b8322a',1);
+  [['Boy',over.best+' cm'],['En iyi sıra',over.rank+'.'],['Söküm',over.kills],['İlmek',over.loops],['Rekor',store.best+' cm']].forEach(([a,b],i)=>{text(say(a),184,184+i*27,2);text(''+b,456,184+i*27,2,'#7a1c1f',2)});
+  for(const [x,s,c] of [[168,'Tekrar','#b8322a'],[326,'Yılan seç','#2b4a86']]){g.fillStyle='#2a1410';g.fillRect(x,331,146,40);g.fillStyle=c;g.fillRect(x,328,146,40);text(say(s),x+73,341,2,'#fff0c4',1)}
   face('portraits',sel,VW/2,64,118,Math.PI/2)}
 
 // ---- input
@@ -160,7 +160,7 @@ function tick(){frame++;
   for(const s of shown)if(s.alive&&s.boost&&frame%2===0){const q=frame%4?1:-1,a=s.h*Math.PI/512;fx.push({k:'puff',x:s.nx[2]/U-Math.sin(a)*s.r*q,y:s.ny[2]/U+Math.cos(a)*s.r*q,t:0,d:14})}
   if(frame%10===0||!lb.length)lb=sim.ranking();
   if(mode==='play'&&p.alive&&sim.tick>30)rank=Math.min(rank,sim.ranking().indexOf(p)+1);
-  if(mode==='play'&&p.alive&&lb[0]){const k=lb[0];if(k===p){if(!reign&&sim.tick>150){reign=1;play('record',.7);toast={t:80,s:T('Artık kral sensin!')}}}else{if(k.mass>p.mass+15)reign=0;if(sim.tick===200&&!toast)toast={t:110,s:T('Ok, kralı gösteriyor')}}}
+  if(mode==='play'&&p.alive&&lb[0]){const k=lb[0];if(k===p){if(!reign&&sim.tick>150){reign=1;play('record',.7);toast={t:80,s:say('Artık kral sensin!')}}}else{if(k.mass>p.mass+15)reign=0;if(sim.tick===200&&!toast)toast={t:110,s:say('Ok, kralı gösteriyor')}}}
   const cx=cam.x,cy=cam.y;
   for(const e of sim.ev){const me=e[1]===0&&!sim.demo;
     if(e[0]==='eat'||e[0]==='pull')fx.push({k:'pull',id:e[1],x:e[2][0]/U,y:e[2][1]/U,v:e[2][2],c:e[2][3],t:0,d:e[0]==='eat'?4:11});
@@ -168,14 +168,14 @@ function tick(){frame++;
     if(e[0]==='loop'){fx.push({k:'loop',P:e[4].map((v,i)=>[v/U,e[5][i]/U]),t:0,d:18});if(me){const s=sim.snakes[0];fx.push({k:'num',s:'+'+e[3],x:s.x/U,y:s.y/U-s.r*2.6-14,t:0,d:32});play('loop')}}
     if(e[0]==='die'){fx.push({k:'die',x:e[3]/U,y:e[4]/U,c:e[1],t:0,d:16});
       if(me){play('die');const rec=p.best>(store.best||0);if(rec)store.best=p.best;save();over={best:p.best,kills:p.kills,loops:p.loops,rank,rec,t:0};rank=99;mode='over';if(rec)setTimeout(()=>play('record'),700)}
-      else if(e[2]===0&&!sim.demo){play('cut');toast=e[5]?{t:90,s:T('Kralı söktün, ipleri topla!')}:{t:60,s:sim.snakes[e[1]].name+T(' söküldü')}}
+      else if(e[2]===0&&!sim.demo){play('cut');toast=e[5]?{t:90,s:say('Kralı söktün, ipleri topla!')}:{t:60,s:sim.snakes[e[1]].name+say(' söküldü')}}
       else if(Math.abs(e[3]/U-cx)<400&&Math.abs(e[4]/U-cy)<300&&mode==='play')play('cut',.3)}}
   fx=fx.filter(e=>++e.t<e.d);if(fx.length>200)fx.splice(0,fx.length-200);
   if(toast&&--toast.t<=0)toast=null;if(over)over.t++}
 function draw(al){drawWorld(mode==='pause'?1:al);
   if(mode==='play'||mode==='pause')hud();
   if(mode==='title')title();if(mode==='over'&&over.t>14)gameover();
-  if(mode==='pause'){panel(180,170,280,120);text(T('Mola'),VW/2,196,4,'#b8322a',1);text(TOUCH?T('Dokun: Devam'):T('Tıkla: Devam  Esc: Çık'),VW/2,246,2,'#2a1410',1)}}
+  if(mode==='pause'){panel(180,170,280,120);text(say('Mola'),VW/2,196,4,'#b8322a',1);text(TOUCH?say('Dokun: Devam'):say('Tıkla: Devam  Esc: Çık'),VW/2,246,2,'#2a1410',1)}}
 let last=performance.now(),acc=0;
 (function loop(now){acc+=Math.min(200,now-last);last=now;const s=1000/R.hz;while(acc>=s){tick();acc-=s}draw(acc/s);requestAnimationFrame(loop)})(last);
 cv.focus();

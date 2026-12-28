@@ -8,8 +8,9 @@ python3 tests/rules.py > "$T/rules" 2>&1 & r=$!
 node tests/parity.js > "$T/js" & j=$!
 python3 tests/parity.py > "$T/py" & y=$!
 node tests/newcomer.js > "$T/new" 2>&1 & n=$!
+node tests/web.js > "$T/web" 2>&1 & w=$!
 python3 tests/sounds.py
-echo "2/5 Kurallar ve denge"; st=0; wait $r || st=1; wait $n || st=1; cat "$T/rules" "$T/new"; [ $st = 0 ]
+echo "2/5 Kurallar ve denge"; st=0; wait $r || st=1; wait $n || st=1; wait $w || st=1; cat "$T/rules" "$T/new" "$T/web"; [ $st = 0 ]
 echo "3/5 JS = Python"; wait $j; wait $y; cmp "$T/js" "$T/py"; echo "  ok   $(wc -l < "$T/js" | tr -d ' ') ozet birebir ayni"
 echo "4/5 Cihaz surumu (SDL2, ekransiz)"; python3 tests/device.py
 echo "5/5 Paket"
