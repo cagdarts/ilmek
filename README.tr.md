@@ -1,0 +1,91 @@
+<p align="center"><img src="docs/icon.png" width="112" height="112" alt="Turuncu bir kedi yılan"></p>
+<h1 align="center">İLMEK</h1>
+<p align="center">Çocuklar için, retro el konsolunda çalışan, reklamsız bir yılan arenası.</p>
+<p align="center">
+  <a href="https://cagdasagirtas.com/ilmek"><b>▶ Tarayıcıda oyna</b></a> ·
+  <a href="https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip"><b>⬇ Anbernic için indir</b></a><br>
+  Ücretsiz · Açık kaynak (MIT) · Reklamsız · İnternetsiz çalışır · <a href="README.md">English</a>
+</p>
+<p align="center"><img src="docs/loop.webp" width="480" alt="Ejderha yılan kurbağayı söküyor, dökülen ipin çevresinde halkayı kapatıyor"></p>
+
+## Neden?
+
+Çocuklar yılan arenası oyunlarını çok seviyor. Ama bu oyunların çoğu iPad'de, reklamların ve satın alma tekliflerinin arasında.
+
+Aynı eğlence bunların hiçbiri olmadan küçük bir el konsoluna sığar mı diye merak ettik. Sığıyormuş. İLMEK, Anbernic RG40XXH'de çalışıyor: Konsolu açıyorsun, yılanını seçip oynuyorsun. Oyun internete bağlanmıyor, içinde satılan bir şey yok, istemediğin hiçbir şeyi göstermiyor.
+
+Bizim için güzel bir proje oldu, çocuklar için de daha güvenli bir oyun ortamı.
+
+## Nasıl oynanır?
+
+Yumak ve düğme topladıkça uzarsın. Kafan bir rakibe ya da kilimin kenarına çarparsa sökülürsün.
+
+**Yılanını seç.** Kedi, panda, kurbağa, tavşan, ejderha, arı, köpekbalığı ya da aksolotl. Sekizi de baştan açık.
+
+<img src="docs/pick.webp" width="400" alt="Hayvan yılanlar arasından seçim yapılıyor, sonra oyun başlıyor">
+
+**İlmek at.** Kendi gövdene değince yanmazsın. Halka kapanır, içinde kalanlar iki kat sayılır.
+
+<img src="docs/loop.webp" width="400" alt="Dökülen ipin çevresinde halka kapanıyor ve 36 puan geliyor">
+
+**Kralı sök.** En uzun yılan taç takar, bir ok da nerede olduğunu gösterir. Önünü kesersen ipinin %90'ını döker.
+
+<img src="docs/king.webp" width="400" alt="Köpekbalığı yılan, kral arıyı söküp ipini topluyor">
+
+| | Anbernic | Tarayıcı |
+|---|---|---|
+| Yön | Sol çubuk ya da yön tuşu | Fare ya da ok tuşları |
+| Hızlan | Sağ çubuk, A B X Y ya da omuz tuşları | Fare tuşunu ya da Boşluk'u basılı tut |
+| Duraklat | START | P |
+| Ses | SELECT | M |
+| Çık | MENU, sonra yeniden MENU | |
+
+Telefon ve tablette web sürümü ekranda bir çubuk ve hızlanma düğmesi gösterir.
+
+## Anbernic'e kurulum
+
+1. [Ilmek-Anbernic.zip](https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip) dosyasını indirip aç.
+2. `Ilmek.sh` dosyasını, `ilmek` klasörünü ve `Imgs/Ilmek.png` resmini SD karttaki `Roms/APPS` içine kopyala. Resim, orada zaten bulunan `Imgs` klasörüne girer.
+3. Konsolda **APPS** bölümünü aç, **Ilmek**'i seç.
+
+PORTS bölümünde de görünsün istersen [device-ports](device-ports) klasörünün içindekileri `Roms/PORTS` içine kopyala.
+
+Tek bir cihazda, orijinal sistemli bir RG40XXH'de denendi. Orada bir kare 8-15 ms sürüyor, sınır 33 ms. Aynı sistemi kullanan başka modellerde de çalışabilir ama denenmedi. El konsolu sürümü Türkçe, web sürümü Türkçe ve İngilizce.
+
+## Yapılacaklar
+
+Sırada:
+
+- Kral yalnızca tacından değil, boyundan da belli olsun
+- Puan ve ilk 10 tablosu
+- Kilimde bonuslar, örneğin mıknatıs iğne
+- Kendi yılanını yap
+- Parayla değil, oynayarak açılan yeni yılanlar
+- Her hayvana küçük bir özellik
+- Zorluk seçimi
+- İlk maçta kısa bir öğretici
+
+Sonrası için fikirler: kendi kuralları olan kilimler, son kilimde dev yılan, aynı cihazda iki kişi, nazik bir mola hatırlatması.
+
+Bir fikrin mi var? [Buraya yaz](https://github.com/cagdarts/ilmek/issues).
+
+## Kendin derle
+
+Python 3, `numpy` ve `Pillow` gerekir. Testler için ayrıca Node.js ve SDL2 lazım.
+
+```bash
+python3 tools/build.py      # çizimleri ve sesleri üretir, dist/ilmek.html dosyasını yazar
+bash tests/run_all.sh       # derler, test eder, dist/Ilmek-Anbernic.zip paketini yapar
+```
+
+- `shared/rules.json`: iki sürümün ortak oyun kuralları.
+- `web/` tarayıcı sürümü, `device/` el konsolu sürümü: Python'un kendi kütüphanesi ve konsolda zaten bulunan SDL2.
+- `tools/`: bütün çizimleri ve sesleri kodla üretir.
+
+Kurallar yalnızca tam sayılarla çalışır, bu yüzden JavaScript ve Python sürümleri birebir aynı oyunu oynatır. Testler bunu denetler.
+
+## Emeği geçenler
+
+[Çağdaş Ağırtaş](https://cagdasagirtas.com), Claude Code ile yaptı. Yumak çizimlerinde ve ses efektlerinde Codex'ten yardım alındı. Karakterler, çizimler, müzik ve sesler özgündür.
+
+Anbernic ile bir bağlantısı yoktur. [MIT Lisansı](LICENSE).

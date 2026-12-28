@@ -1,0 +1,10 @@
+.DS_Store
+.claude/
+__pycache__/
+build/
+dist/
+device/ilmek/data/
+device/ilmek/rules.json
+device/ilmek/trig.json
+device/ilmek/log.txt
+device/ilmek/save.json

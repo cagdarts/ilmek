@@ -1,0 +1,24 @@
+<link rel="canonical" href="https://cagdasagirtas.com/ilmek">
+<link rel="icon" href="images/ilmek/icon.png">
+<meta name="description" content="A free snake arena game for kids, without ads or purchases. Pick one of eight animal snakes and play in the browser, or put it on an Anbernic retro handheld.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://cagdasagirtas.com/ilmek"><meta property="og:title" content="İLMEK, a snake arena without ads">
+<meta property="og:description" content="Eight animal snakes on a woven rug. Play in the browser or on a retro handheld."><meta property="og:image" content="https://cagdasagirtas.com/images/ilmek/share.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+#about{width:min(100%,960px);margin:56px auto 24px;text-align:left}#about p{text-align:left;max-width:64ch}#about h1{font-size:28px;line-height:1.2;margin:0 0 12px;color:#fff0c4;text-wrap:balance}
+#about a{color:#ffd257}#clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin:28px 0}#clips figure{margin:0}#clips video{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;background:#4b3020}#clips figcaption{margin-top:8px}
+</style>
+<!--SPLIT-->
+<section id="about">
+<h1 data-tr="Reklamsız bir yılan arenası" data-en="A snake arena without the ads">A snake arena without the ads</h1>
+<p data-tr="Çocuklar bu tür oyunları severek oynuyor, ama çoğu tablette ve reklamların arasında. İLMEK aynı eğlenceyi küçük bir retro el konsoluna taşıyor. Reklam, satın alma, hesap ve takip yok. Rekorun yalnızca bu tarayıcıda durur." data-en="Kids love this kind of game, but most of them live on a tablet, in between ads. İLMEK brings the same fun to a small retro handheld. There are no ads, purchases, accounts or tracking. Your record stays in this browser.">Kids love this kind of game, but most of them live on a tablet, in between ads. İLMEK brings the same fun to a small retro handheld. There are no ads, purchases, accounts or tracking. Your record stays in this browser.</p>
+<div id="clips">
+<figure><video src="images/ilmek/pick.mp4" poster="images/ilmek/pick.jpg" muted loop playsinline preload="none" width="640" height="480"></video><figcaption data-tr="Yılanını seç. Sekizi de baştan açık." data-en="Pick your snake. All eight are open from the start.">Pick your snake. All eight are open from the start.</figcaption></figure>
+<figure><video src="images/ilmek/loop.mp4" poster="images/ilmek/loop.jpg" muted loop playsinline preload="none" width="640" height="480"></video><figcaption data-tr="Kendi gövdene değerek halkayı kapat, içindekiler iki kat sayılır." data-en="Touch your own body to close a loop. Everything inside counts twice.">Touch your own body to close a loop. Everything inside counts twice.</figcaption></figure>
+<figure><video src="images/ilmek/king.mp4" poster="images/ilmek/king.jpg" muted loop playsinline preload="none" width="640" height="480"></video><figcaption data-tr="En uzun yılan kraldır. Oku izle, önünü kes, ipini topla." data-en="The longest snake is the king. Follow the arrow, cut in front, take the yarn.">The longest snake is the king. Follow the arrow, cut in front, take the yarn.</figcaption></figure>
+</div>
+<p data-tr="Anbernic RG40XXH paketi ve kaynak kod: <a href='https://github.com/cagdarts/ilmek'>GitHub'da İLMEK</a>. Yapan: <a href='/'>Çağdaş Ağırtaş</a>." data-en="Package for the Anbernic RG40XXH and source code: <a href='https://github.com/cagdarts/ilmek'>İLMEK on GitHub</a>. Made by <a href='/'>Çağdaş Ağırtaş</a>.">Package for the Anbernic RG40XXH and source code: <a href="https://github.com/cagdarts/ilmek">İLMEK on GitHub</a>. Made by <a href="/">Çağdaş Ağırtaş</a>.</p>
+</section>
+<script>
+(()=>{const v=document.querySelectorAll('#clips video');if(matchMedia('(prefers-reduced-motion:reduce)').matches||!window.IntersectionObserver){for(const e of v)e.controls=true;return}
+const o=new IntersectionObserver(L=>{for(const e of L)e.isIntersecting?e.target.play().catch(()=>e.target.controls=true):e.target.pause()},{threshold:.4});for(const e of v)o.observe(e)})();
+</script>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>İLMEK</title>
+<meta name="claude:search" content="Playable original snake arena game set on a woven kilim rug. The player picks one of eight cute animal snakes (cat, panda, frog, bunny, dragon, bee, shark, axolotl), steers it with a speed boost, eats yarn balls and buttons to grow, avoids nine computer rivals, and closes loops with its own body to gather everything inside. The longest snake is the king: it wears a crown, an arrow points to it, and it spills extra yarn when cut. Turkish and English interface, 640x480 handheld-style screen, mouse, keyboard and touch controls, warm piano music.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!--HEAD-->
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#2c1b12;color:#f0d9a8;font:16px/1.45 system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:100dvh;padding:12px;overscroll-behavior:none}
+canvas{display:block;width:min(100%,960px,calc((100dvh - 160px)*4/3));aspect-ratio:4/3;background:#4b3020;border-radius:6px;touch-action:none;outline:none}
+canvas:focus-visible{box-shadow:0 0 0 3px #e3a01f}
+p{margin:0;text-align:center}b{color:#fff0c4}
+#touch{display:none;width:100%;max-width:560px;justify-content:space-between;align-items:center;user-select:none;-webkit-user-select:none}
+#stick,#boost{width:132px;height:132px;border-radius:50%;background:#4b3020;border:2px solid #7a4a2a;touch-action:none;position:relative}
+#stick i{position:absolute;left:41px;top:41px;width:46px;height:46px;border-radius:50%;background:#e3a01f}
+#boost{width:104px;height:104px;background:#b8322a;color:#fff;font:600 16px system-ui}
+#pause,#lang{background:none;border:2px solid #7a4a2a;color:inherit;border-radius:8px;min-height:44px;padding:0 14px;font:inherit}
+@media(pointer:coarse){#touch{display:flex}#help{display:none}canvas{width:min(100%,calc((100dvh - 240px)*4/3))}}
+</style></head><body>
+<canvas id="c" width="640" height="480" tabindex="0" role="img" aria-label="İLMEK oyun ekranı"></canvas>
+<div id="touch"><div id="stick"><i></i></div><button id="pause" data-tr="Duraklat" data-en="Pause">Duraklat</button><button id="boost" data-tr="Hızlan" data-en="Boost">Hızlan</button></div>
+<p id="help" data-tr="<b>Fare</b> yön · <b>Fare tuşu</b> (basılı tut) hızlan · <b>P</b> duraklat · <b>M</b> ses<br>Klavyeyle: <b>ok tuşları</b> yön · <b>Boşluk</b> hızlan" data-en="<b>Mouse</b> steer · <b>Mouse button</b> (hold) boost · <b>P</b> pause · <b>M</b> sound<br>Keyboard: <b>arrow keys</b> steer · <b>Space</b> boost"><b>Fare</b> yön · <b>Fare tuşu</b> (basılı tut) hızlan · <b>P</b> duraklat · <b>M</b> ses<br>Klavyeyle: <b>ok tuşları</b> yön · <b>Boşluk</b> hızlan</p>
+<button id="lang" data-tr="English" data-en="Türkçe">English</button>
+<!--SITE-->
+<script>
+const DATA=/*DATA*/null;
+/*SIM*/
+/*GAME*/
+</script></body></html>
