@@ -10,6 +10,14 @@ M = json.load(open(os.path.join(DATA, "meta.json"), encoding="utf-8"))
 UPPER = {"i": "İ", "ı": "I"}
 
 
+def saved():
+    """The record and the last snake. A damaged file (cards do fail) must never keep the game from opening."""
+    try:
+        with open(SAVE, "rb") as f: s = json.loads(f.read(4096))
+        return {k: s[k] for k in ("skin", "best") if type(s.get(k)) is int and 0 <= s[k] < 10 ** 7}
+    except (OSError, ValueError, AttributeError, RecursionError): return {}
+
+
 class Audio:
     """Mixes music + effects with SDL's own C mixer into a short queue."""
     CH = 2940                                             # bytes per tick: 44100 Hz / 30 * 2
@@ -96,8 +104,7 @@ class Pad:
 class Game:
     def __init__(self, seed=None, pad="/dev/input/event1"):
         self.seed = seed
-        try: self.store = json.load(open(SAVE))
-        except (OSError, ValueError): self.store = {}
+        self.store = saved()
         S.SetHint(b"SDL_RENDER_SCALE_QUALITY", b"1")
         if S.Init(0x20 | 0x10): sys.exit("SDL_Init: %s" % S.GetError())
         dummy = os.environ.get("SDL_VIDEODRIVER") == "dummy" or sys.platform == "darwin"

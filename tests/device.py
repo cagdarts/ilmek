@@ -70,3 +70,6 @@ for _ in range(N):
 print("  olcum: kural %.2f ms, cizim %.2f ms (bu Mac, yazilim cizici), en cok %d cizim cagrisi" % (ts / N * 1000, td / N * 1000, peak))
 ok(ts / N < .002, "kural adimi 2 ms altinda (cihazda ~10 kat yavaslikta bile 33 ms butcesine sigar)"); ok(peak < 700, "cizim cagrisi 700 altinda")
 ev(1, 312, 1); ok(g.quit, "MENU cikar")
+for junk in (b"", b"null", b"[]", b"{", b"\xff\x00\xfe" * 50, b'{"skin": -1, "best": "x"}', b'{"best": [1], "skin": 1e99}', b"[" * 4000, b'{"best": true}'):
+    open(os.environ["ILMEK_SAVE"], "wb").write(junk); assert G.saved() == {}, junk[:20]
+open(os.environ["ILMEK_SAVE"], "w").write('{"skin": 3, "best": 37}'); ok(G.saved() == {"skin": 3, "best": 37}, "bozuk kayit oyunu durdurmaz, saglam kayit okunur")

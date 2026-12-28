@@ -3,7 +3,9 @@
 const R=DATA.rules,M=DATA.meta,Sim=makeSim(R,DATA.trig),VW=640,VH=480,C=64;
 const cv=document.getElementById('c'),g=cv.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
 const img={};await Promise.all(Object.entries(DATA.img).map(([k,u])=>new Promise(r=>{const i=new Image;i.onload=r;i.src=u;img[k]=i})));
-let store={};try{store=JSON.parse(localStorage.getItem('ilmek')||'{}')}catch(e){}
+// a damaged or hand-edited save must never stop the game: keep only what has the right shape
+const whole=v=>Number.isInteger(v)&&v>=0&&v<1e7?v:0;
+let store={};try{const s=JSON.parse(localStorage.getItem('ilmek'))||{};store={skin:whole(s.skin),best:whole(s.best),muted:s.muted===true};if(s.lang==='tr'||s.lang==='en')store.lang=s.lang}catch(e){}
 const save=()=>{try{localStorage.setItem('ilmek',JSON.stringify(store))}catch(e){}};
 
 // ---- language: Turkish at home, English for everyone else; the button under the game switches it

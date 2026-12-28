@@ -1,7 +1,7 @@
 // Draws the real web build without a browser: every screen, both languages, whole rounds with the king in view.
 const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '../dist/ilmek.html'), 'utf8'), code = html.slice(html.indexOf('<script>') + 8, html.indexOf('</script>'));
-async function run(lang) {
+async function run(lang, bad) {
   const said = new Set, any = () => new Proxy(function () {}, { get: (t, k) => k in t ? t[k] : k === Symbol.toPrimitive ? () => 0 : any(), set: (t, k, v) => (t[k] = v, true), apply: () => any() });
   const el = () => ({ style: {}, dataset: {}, firstElementChild: { style: {} }, addEventListener() {}, focus() {}, getContext: () => any(), getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 480 }) });
   const ids = {}, win = {}, store = JSON.stringify({ lang, muted: true }), seen = { king: 0, over: 0 };
@@ -10,10 +10,10 @@ async function run(lang) {
   const probe = code.replace("s=s.toLocaleUpperCase(lang)", "said.add(s);s=s.toLocaleUpperCase(lang)");
   if (probe === code) throw Error('text() changed, update this test');
   new Function('document', 'window', 'localStorage', 'Image', 'navigator', 'matchMedia', 'addEventListener', 'requestAnimationFrame', 'said', probe)(
-    document, win, { getItem: () => store, setItem() {} }, Image, { language: lang }, () => ({ matches: false }), () => {}, () => {}, said);
+    document, win, { getItem: () => bad ?? store, setItem() {} }, Image, { language: lang }, () => ({ matches: false }), () => {}, () => {}, said);
   await new Promise(r => setTimeout(r, 50));
   const G = win.__ilmek, step = n => { for (let i = 0; i < n; i++) { G.tick(); G.draw(1); G.draw(.5) } };
-  step(200);
+  step(200); if (bad !== undefined) { G.start(); step(60); return }
   for (let round = 0; round < 4; round++) {
     G.start(); step(20); G.press('p'); step(2); G.press('p');
     for (let i = 0; i < 1500 && G.mode === 'play'; i++) {
@@ -29,4 +29,7 @@ async function run(lang) {
   if (lang === 'en' && /Kral|Başla|Mola|Söküldü|Halka|İlmek |Boşluk|Tıkla/.test(text)) throw Error('Turkish left in English: ' + text.match(/[^|]*(Kral|Başla|Mola|Söküldü|Halka|İlmek |Boşluk|Tıkla)[^|]*/)[0]);
   console.log(`  ok   web cizimi (${lang}): kral ${seen.king} karede ekranda, ${seen.over} tur bitti`);
 }
-(async () => { await run('tr'); await run('en') })().catch(e => { console.error(e); process.exit(1) });
+(async () => { await run('tr'); await run('en');
+  const junk = ['null', '[]', '7', '{', '{"lang":"<b>","skin":-3,"best":"x"}', '{"skin":1e99,"lang":7,"best":{}}'];
+  for (const b of junk) await run('en', b);
+  console.log('  ok   bozuk kayit web oyununu durdurmaz (' + junk.length + ' ornek)') })().catch(e => { console.error(e); process.exit(1) });

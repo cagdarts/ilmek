@@ -8,6 +8,7 @@ A snake arena for kids: browser version and Anbernic RG40XXH version, one set of
 - The handheld version may use only Python's standard library (3.8 syntax) and SDL2. Keep a frame well under 33 ms on the device.
 - Web text: Turkish in the code, English in `EN` in `web/game.js`.
 - Clips: `tools/clips.py`. Web page for cagdasagirtas.com/ilmek: `tools/site.py`, then copy `dist/site/` into that site's `public/`.
+- The page's own Content-Security-Policy in `web/index.html` blocks every outside connection. Keep it that way.
 - Release: run the tests, then attach `dist/Ilmek-Anbernic.zip` and `dist/ilmek.html` under the same names, so the `latest/download` links keep working.
 
 Product rules: no ads, no purchases, no accounts, no tracking, no network use. Everything is original; never copy another game's art, names, sounds or layout.
