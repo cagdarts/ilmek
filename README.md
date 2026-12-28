@@ -6,7 +6,7 @@
   <a href="https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip"><b>⬇ Download for Anbernic</b></a><br>
   Free · Open source (MIT) · No ads · Works offline · <a href="README.tr.md">Türkçe</a>
 </p>
-<p align="center"><img src="docs/loop.webp" width="480" alt="A dragon snake cuts a frog snake, then circles the dropped yarn and closes the loop"></p>
+<p align="center"><img src="docs/handheld.webp" width="720" alt="İLMEK on a drawn blue RG40XX H: a bunny snake cuts the king and collects its yarn while the sticks move"></p>
 
 ## Why
 
@@ -52,7 +52,22 @@ On a phone or tablet, the web version shows an on-screen stick and a boost butto
 
 To list it under PORTS as well, copy the contents of [device-ports](device-ports) into `Roms/PORTS`.
 
-Tested on one device, an RG40XXH with the stock system. A frame takes 8 to 15 ms there, out of the 33 ms available. Other models with the same system may work, but haven't been tried. The handheld version is in Turkish; the web version is in Turkish and English.
+The handheld version is in Turkish; the web version is in Turkish and English.
+
+### Which models?
+
+The package is made for Anbernic consoles with the **Allwinner H700** chip and the original Anbernic system.
+
+| Model | Screen | Status |
+|---|---|---|
+| **RG40XX H** | 640×480 | ✅ Tested on the real device |
+| RG28XX, RG35XX Plus, RG35XX 2024, RG35XX H, RG35XX SP, RG35XX Pro, RG40XX V | 640×480 | Should work, not tried yet |
+| RG34XX, RG34XX SP | 720×480 | Should work, not tried yet |
+| RG CubeXX | 720×720 | Should work, not tried yet |
+
+On the RG40XX H a frame takes 8 to 15 ms, out of the 33 ms available. The game fits itself to the wider and square screens; we checked that on a computer, not on those consoles. On models without sticks, use the D-pad and the buttons. Other systems, such as muOS or Knulli, haven't been tried.
+
+Got it running on another model? [Tell us](https://github.com/cagdarts/ilmek/issues) and we'll update the table.
 
 ## Backlog
 
@@ -90,4 +105,4 @@ The rules use whole numbers only, so the JavaScript and Python versions give exa
 
 Made by [Çağdaş Ağırtaş](https://cagdasagirtas.com) with Claude Code. Codex helped with the yarn art and sound effects. The characters, art, music and sounds are original.
 
-Not affiliated with Anbernic. [MIT License](LICENSE).
+The console picture is our own drawing. Not affiliated with Anbernic. [MIT License](LICENSE).

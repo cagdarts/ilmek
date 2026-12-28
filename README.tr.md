@@ -6,7 +6,7 @@
   <a href="https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip"><b>⬇ Anbernic için indir</b></a><br>
   Ücretsiz · Açık kaynak (MIT) · Reklamsız · İnternetsiz çalışır · <a href="README.md">English</a>
 </p>
-<p align="center"><img src="docs/loop.webp" width="480" alt="Ejderha yılan kurbağayı söküyor, dökülen ipin çevresinde halkayı kapatıyor"></p>
+<p align="center"><img src="docs/handheld.webp" width="720" alt="Mavi bir RG40XX H çiziminin ekranında İLMEK: Tavşan yılan kralı söküp ipini topluyor, çubuklar da birlikte oynuyor"></p>
 
 ## Neden?
 
@@ -50,7 +50,22 @@ Telefon ve tablette web sürümü ekranda bir çubuk ve hızlanma düğmesi gös
 
 PORTS bölümünde de görünsün istersen [device-ports](device-ports) klasörünün içindekileri `Roms/PORTS` içine kopyala.
 
-Tek bir cihazda, orijinal sistemli bir RG40XXH'de denendi. Orada bir kare 8-15 ms sürüyor, sınır 33 ms. Aynı sistemi kullanan başka modellerde de çalışabilir ama denenmedi. El konsolu sürümü Türkçe, web sürümü Türkçe ve İngilizce.
+El konsolu sürümü Türkçe, web sürümü Türkçe ve İngilizce.
+
+### Hangi modeller?
+
+Paket, **Allwinner H700** çipli ve orijinal Anbernic sistemini kullanan konsollar için hazırlandı.
+
+| Model | Ekran | Durum |
+|---|---|---|
+| **RG40XX H** | 640×480 | ✅ Gerçek cihazda denendi |
+| RG28XX, RG35XX Plus, RG35XX 2024, RG35XX H, RG35XX SP, RG35XX Pro, RG40XX V | 640×480 | Çalışması beklenir, henüz denenmedi |
+| RG34XX, RG34XX SP | 720×480 | Çalışması beklenir, henüz denenmedi |
+| RG CubeXX | 720×720 | Çalışması beklenir, henüz denenmedi |
+
+RG40XX H'de bir kare 8-15 ms sürüyor, sınır 33 ms. Oyun geniş ve kare ekranlara kendini uyduruyor; bunu o konsollarda değil, bilgisayarda denedik. Çubuğu olmayan modellerde yön tuşu ve düğmelerle oynanır. muOS ve Knulli gibi başka sistemler denenmedi.
+
+Başka bir modelde çalıştırdın mı? [Bize yaz](https://github.com/cagdarts/ilmek/issues), tabloyu güncelleyelim.
 
 ## Yapılacaklar
 
@@ -88,4 +103,4 @@ Kurallar yalnızca tam sayılarla çalışır, bu yüzden JavaScript ve Python s
 
 [Çağdaş Ağırtaş](https://cagdasagirtas.com), Claude Code ile yaptı. Yumak çizimlerinde ve ses efektlerinde Codex'ten yardım alındı. Karakterler, çizimler, müzik ve sesler özgündür.
 
-Anbernic ile bir bağlantısı yoktur. [MIT Lisansı](LICENSE).
+Konsol görseli bizim çizimimizdir. Anbernic ile bir bağlantısı yoktur. [MIT Lisansı](LICENSE).

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Records the short clips in docs/ from the real handheld build, off screen.
 An autopilot plays many seeded rounds with the rules alone, the best moments are picked, then only those are drawn.
-Needs ffmpeg + Pillow. Writes docs/<name>.webp (README) and docs/<name>.mp4 (web page)."""
+Needs ffmpeg + Pillow. Writes docs/<name>.webp (README) and docs/<name>.mp4 (web page); docs/handheld.webp shows a round on a drawn RG40XX H."""
 import ctypes, json, math, os, subprocess, sys, tempfile
 from pathlib import Path
 P = Path(__file__).resolve().parent.parent; OUT = P / "docs"; sys.path.insert(0, str(P / "device/ilmek"))
@@ -44,6 +44,7 @@ def scout(seed):
 def record(name, seed, t0, t1, keys=()):
     import main
     from PIL import Image
+    steps = []
     g = main.Game(seed, "/dev/null"); g.sel = seed % 8; pilot = Pilot(); frames = []; steer = [-1, 0]
     g.pad.want = lambda: steer[0]; g.pad.boost = lambda: steer[1]
     if not keys: g.start()
@@ -53,8 +54,12 @@ def record(name, seed, t0, t1, keys=()):
             if at == f: g.press(k)
         if g.mode == "play": steer[:] = pilot(g.sim)
         g.tick(); f += 1
-        if f > t0: g.draw(); main.S.ReadPixels(g.r, None, main.S.RGBA32, b, 2560); frames.append(b.raw)
+        if f > t0: g.draw(); main.S.ReadPixels(g.r, None, main.S.RGBA32, b, 2560); frames.append(b.raw); steps.append(tuple(steer))
     assert g.mode == "play", name
+    if name == "handheld":
+        import handheld
+        pics = [Image.frombuffer("RGBA", (640, 480), q, "raw", "RGBA", 0, 1).convert("RGB") for q in frames[::2]]
+        handheld.show(pics, steps[::2], OUT / "handheld.webp"); print(name, "seed", seed, "ticks", t0, t1, "boost", sum(q[1] for q in steps), (OUT / "handheld.webp").stat().st_size // 1024, "KB"); return
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "640x480", "-r", "30", "-i", "-", "-c:v", "libx264", "-crf", "24", "-preset", "slow", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT / f"{name}.mp4")], input=b"".join(frames), check=True)
     small = [Image.frombuffer("RGBA", (640, 480), q, "raw", "RGBA", 0, 1).convert("RGB").resize((480, 360), Image.LANCZOS) for q in frames[::2]]
     small[0].save(OUT / f"{name}.webp", save_all=True, append_images=small[1:], duration=67, loop=0, quality=62, method=4)
@@ -67,6 +72,6 @@ if __name__ == "__main__":
     n = max(2, (os.cpu_count() or 4) - 2)                 # plain processes, one per core
     ps = [subprocess.Popen([sys.executable, __file__, str(i + 1), str(n)], stdout=subprocess.PIPE) for i in range(n)]
     L, C = zip(*(q for p in ps for q in json.loads(p.communicate()[0])))
-    loop = max(L); cut = max(C); print("loop", sorted(L)[-3:], "cut", sorted(C)[-3:], flush=True)
-    jobs = [("pick", 11, 0, 200, ((22, "r"), (42, "r"), (62, "r"), (90, "a"))), ("loop", loop[1], loop[2] - 110, loop[2] + 50), ("king", cut[1], cut[2] - 110, cut[2] + 80)]
+    loop = max(L); cut = max(C); two = sorted(C)[-2]; print("loop", sorted(L)[-3:], "cut", sorted(C)[-3:], flush=True)
+    jobs = [("pick", 11, 0, 200, ((22, "r"), (42, "r"), (62, "r"), (90, "a"))), ("loop", loop[1], loop[2] - 110, loop[2] + 50), ("king", cut[1], cut[2] - 110, cut[2] + 80), ("handheld", two[1], two[2] - 170, two[2] + 80)]
     for j in jobs: subprocess.run([sys.executable, "-c", f"import sys; sys.path.insert(0, {str(P / 'tools')!r}); import clips; clips.record(*{j!r})"], check=True)
