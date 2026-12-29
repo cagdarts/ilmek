@@ -7,14 +7,16 @@ HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, "da
 SAVE = os.environ.get("ILMEK_SAVE", os.path.join(HERE, "save.json"))
 INK, PAPER, RED, WINE = (42, 20, 16), (240, 217, 168), (184, 50, 42), (122, 28, 31)
 M = json.load(open(os.path.join(DATA, "meta.json"), encoding="utf-8"))
-UPPER = {"i": "İ", "ı": "I"}
+UPPER = {"i": "İ", "ı": "I"}; LANGS = ("tr", "en")
 
 
 def saved():
-    """The record and the last snake. A damaged file (cards do fail) must never keep the game from opening."""
+    """The record, the last snake and the language. A damaged file (cards do fail) must never keep the game from opening."""
     try:
         with open(SAVE, "rb") as f: s = json.loads(f.read(4096))
-        return {k: s[k] for k in ("skin", "best") if type(s.get(k)) is int and 0 <= s[k] < 10 ** 7}
+        d = {k: s[k] for k in ("skin", "best") if type(s.get(k)) is int and 0 <= s[k] < 10 ** 7}
+        if s.get("lang") in LANGS: d["lang"] = s["lang"]
+        return d
     except (OSError, ValueError, AttributeError, RecursionError): return {}
 
 
@@ -104,7 +106,7 @@ class Pad:
 class Game:
     def __init__(self, seed=None, pad="/dev/input/event1"):
         self.seed = seed
-        self.store = saved()
+        self.store = saved(); self.lang = self.store.get("lang", "tr")
         S.SetHint(b"SDL_RENDER_SCALE_QUALITY", b"1")
         if S.Init(0x20 | 0x10): sys.exit("SDL_Init: %s" % S.GetError())
         dummy = os.environ.get("SDL_VIDEODRIVER") == "dummy" or sys.platform == "darwin"
@@ -118,7 +120,7 @@ class Game:
         self.tex = {n: self.load(n) for n in ("atlas", "ground", "border", "wood", "faces", "portraits")}
         self.audio = Audio(); self.pad = Pad(pad)
         self.sel = self.store.get("skin", 0) % len(M["skins"]); self.fx = []; self.cam = [0, 0]; self.lb = []
-        self.frame = 0; self.toast = None; self.over = None; self.quit = False; self.rank = 99; self.eatn = 0; self.reign = 0; self.turn = None; self.view = (0, 0); self.home()
+        self.frame = 0; self.toast = None; self.over = None; self.quit = False; self.rank = 99; self.eatn = 0; self.reign = 0; self.turn = None; self.view = (0, 0); self.home(); self.mode = "lang"
 
     # ---- drawing helpers
     def load(self, n):
@@ -139,8 +141,9 @@ class Game:
         S.CopyEx(self.r, self.tex[n], q, d, ang * 57.29578, None, 0)
     def rect(self, x, y, w, h, c, a=255):
         d = self.dst; d.x, d.y, d.w, d.h = int(x), int(y), int(w), int(h); S.Color(self.r, *c, a); S.FillRect(self.r, d); self.calls += 1
+    def say(self, s): return s if self.lang == "tr" else M["en"].get(s, s)      # Turkish in the code, English from shared/en.json
     def text(self, s, x, y, k=2, col=INK, al=0, stitch=False, alpha=255):
-        s = "".join(UPPER.get(c, c.upper()) for c in str(s)); key = (s, k, col, stitch); t = self.texts.get(key)
+        s = "".join(UPPER.get(c, c.upper()) for c in str(s)) if self.lang == "tr" else str(s).upper(); key = (s, k, col, stitch); t = self.texts.get(key)
         if t is None:
             if len(self.texts) > 160:
                 for q in self.texts.values(): S.DestroyTexture(q[0])
@@ -173,7 +176,7 @@ class Game:
     def home(self): self.mode = "title"; self.sim = Sim(self.new_seed(), 0, True); self.fx = []
     def start(self):
         self.sim = Sim(self.new_seed(), self.sel); self.mode = "play"; self.fx = []; self.rank = 99
-        self.was = self.reign = 0; self.toast = [110, "Halka kur, içindekini topla"]; self.audio.play("ok"); self.store["skin"] = self.sel; self.save()
+        self.was = self.reign = 0; self.toast = [110, self.say("Halka kur, içindekini topla")]; self.audio.play("ok"); self.store["skin"] = self.sel; self.save()
     def save(self):
         try:
             with open(SAVE + ".tmp", "w") as f: json.dump(self.store, f)
@@ -182,7 +185,7 @@ class Game:
 
     def world(self):
         sim = self.sim; W, H = self.W, self.H; f = sim.snakes[0]
-        if self.mode == "title":
+        if self.sim.demo:
             if not f.alive: f = (sim.ranking() or [f])[0]
             self.cam[0] += (f.x / U - self.cam[0]) * .05; self.cam[1] += (f.y / U - self.cam[1]) * .05
         else: self.cam = [f.x / U, f.y / U]
@@ -220,7 +223,7 @@ class Game:
         for s in shown:
             if s.id or sim.demo:
                 x = s.x // U - ox; y = s.y // U - oy
-                if 0 < x < W and 0 < y < H: king = bool(self.lb) and self.lb[0] is s; self.text("Kral " + s.name if king else s.name, x, y - s.r * (3.5 if king else 1.9) - 14, 1, WINE if king else INK, 1)
+                if 0 < x < W and 0 < y < H: king = bool(self.lb) and self.lb[0] is s; self.text(self.say("Kral ") + self.say(s.name) if king else self.say(s.name), x, y - s.r * (3.5 if king else 1.9) - 14, 1, WINE if king else INK, 1)
 
     def snake(self, s, ox, oy):
         X = [v // U - ox for v in s.nx]; Y = [v // U - oy for v in s.ny]; w = s.r * 64 / 27; W, H = self.W + 30, self.H + 30
@@ -266,14 +269,14 @@ class Game:
 
     def hud(self):
         p = self.sim.snakes[0]; W, H = self.W, self.H; self.king_arrow(p)
-        self.rect(10, 10, 132, 50, PAPER, 224); self.text("%d cm" % p.mass, 20, 18, 3, WINE); self.text("İlmek %d  Söküm %d" % (p.loops, p.kills), 20, 46, 1)
+        self.rect(10, 10, 132, 50, PAPER, 224); self.text("%d cm" % p.mass, 20, 18, 3, WINE); self.text("%s%d%s%d" % (self.say("İlmek "), p.loops, self.say("  Söküm "), p.kills), 20, 46, 1)
         L = self.lb[:5]; me = self.lb.index(p) if p in self.lb else 0
         if me > 4: L = L + [p]
         self.rect(W - 150, 10, 140, len(L) * 17 + 8, PAPER, 224)
         self.spr(6, 5, W - 166, 24, 28)
         for i, s in enumerate(L):
             c = RED if s is p else INK; y = 17 + i * 17
-            self.text("%d %s" % (i + 1 if i < 5 else me + 1, s.name), W - 142, y, 1.5, c); self.text(s.mass, W - 16, y, 1.5, c, 2)
+            self.text("%d %s" % (i + 1 if i < 5 else me + 1, self.say(s.name)), W - 142, y, 1.5, c); self.text(s.mass, W - 16, y, 1.5, c, 2)
         x = W - 94; y = H - 73; self.rect(x - 2, y - 2, 88, 67, INK, 190); self.rect(x, y, 84, 63, (217, 189, 139))
         for s in self.sim.snakes:
             if s.alive:
@@ -283,6 +286,16 @@ class Game:
         if self.toast:
             w = len(self.toast[1]) * 12 + 24; a = min(255, self.toast[0] * 17)
             self.rect(W / 2 - w / 2, H - 58, w, 32, INK, a); self.text(self.toast[1], W / 2, H - 49, 2, PAPER, 1, alpha=a)
+
+    def lang_menu(self):
+        """The way in: two big buttons, each in its own language, with the last choice already picked."""
+        c = self.W // 2; y = (self.H - 480) // 2
+        self.panel(c - 130, y + 16, 260, 88); self.text("İLMEK", c, y + 42, 7, RED, 1, True); self.panel(c - 290, y + 122, 580, 340)
+        self.text("DİL / LANGUAGE", c, y + 150, 3, RED, 1); self.face("portraits", self.sel, c, y + 242 + math.sin(self.frame * .1) * 3, 128, math.pi / 2)
+        for v, s, x in (("tr", "TÜRKÇE", c - 248), ("en", "ENGLISH", c + 8)):
+            on = v == self.lang; self.rect(x, y + 316, 240, 76, (255, 210, 87) if on else INK); self.rect(x + 5, y + 321, 230, 66, RED if on else (217, 189, 139))
+            self.text(s, x + 120, y + 344, 4, (255, 240, 196) if on else INK, 1)
+        self.text(self.say("Yön: Seç   A: Tamam   Menu: Çık"), c, y + 424, 1.5, INK, 1)
 
     def title(self):
         c = self.W // 2; y = (self.H - 480) // 2; f = self.frame; k = self.sel; s = M["skins"][k]; pat = s["pattern"]
@@ -297,21 +310,21 @@ class Game:
             if i == 9: self.spr(4, k, p[0] - math.cos(a) * 34, p[1] - math.sin(a) * 34, 64, a)
             self.spr(pat[i % len(pat)], k, p[0], p[1], 78 - (i - 6) * 7 if i > 6 else 78, a)
         self.face("portraits", k, hx, hy + 4, 136, math.pi / 2)
-        for i, n in enumerate(s["name"].split(" ")): self.text(n, c + 168, y + 150 + i * 32, 2 if i else 3, INK if i else RED, 1)
-        if self.store.get("best"): self.text("Rekor %d cm" % self.store["best"], c + 168, y + 208, 1.5, INK, 1)
-        self.rect(c + 80, y + 238, 176, 44, WINE); self.rect(c + 80, y + 234, 176, 44, RED if f % 60 < 42 else (208, 72, 60)); self.text("A: Başla", c + 168, y + 246, 3, (255, 240, 196), 1)
+        for i, n in enumerate(self.say(s["name"]).split(" ")): self.text(n, c + 168, y + 150 + i * 32, 2 if i else 3, INK if i else RED, 1)
+        if self.store.get("best"): self.text("%s%d cm" % (self.say("Rekor "), self.store["best"]), c + 168, y + 208, 1.5, INK, 1)
+        self.rect(c + 80, y + 238, 176, 44, WINE); self.rect(c + 80, y + 234, 176, 44, RED if f % 60 < 42 else (208, 72, 60)); self.text(self.say("A: Başla"), c + 168, y + 246, 3, (255, 240, 196), 1)
         for i in range(len(M["skins"])):
             x = c - 264 + 66 * i + 33; on = i == k
             if on: self.rect(x - 35, y + 312, 70, 82, RED); self.rect(x - 32, y + 315, 64, 76, (255, 210, 87))
             self.face("faces", i, x, y + 354 + (math.sin(f * .2) * 3 if on else 0), 66 if on else 54, math.pi / 2, (f + i * 23) % 130 < 5)
-        self.text("Yön: Seç   A: Başla   Menu: Çık", c, y + 424, 1.5, INK, 1)
+        self.text(self.say("Yön: Seç   A: Başla   B: Dil   Menu: Çık"), c, y + 424, 1.5, INK, 1)
 
     def gameover(self):
         o = self.over; c = self.W // 2; y = (self.H - 480) // 2; self.panel(c - 170, y + 96, 340, 290)
-        self.text("Yeni rekor!" if o["rec"] else "Söküldün", c, y + 126, 4, RED, 1)
-        for i, (a, b) in enumerate((("Boy", "%d cm" % o["best"]), ("En iyi sıra", "%d." % o["rank"]), ("Söküm", o["kills"]), ("İlmek", o["loops"]), ("Rekor", "%d cm" % self.store["best"]))):
-            self.text(a, c - 136, y + 184 + i * 27); self.text(b, c + 136, y + 184 + i * 27, 2, WINE, 2)
-        self.text("A: Tekrar  B: Yılan seç", c, y + 344, 2, RED, 1); self.face("portraits", self.sel, c, y + 64, 118, math.pi / 2)
+        self.text(self.say("Yeni rekor!" if o["rec"] else "Söküldün"), c, y + 126, 4, RED, 1)
+        for i, (a, b) in enumerate((("Boy", "%d cm" % o["best"]), ("En iyi sıra", "%d%s" % (o["rank"], "." if self.lang == "tr" else "")), ("Söküm", o["kills"]), ("İlmek", o["loops"]), ("Rekor", "%d cm" % self.store["best"]))):
+            self.text(self.say(a), c - 136, y + 184 + i * 27); self.text(b, c + 136, y + 184 + i * 27, 2, WINE, 2)
+        self.text(self.say("A: Tekrar  B: Yılan seç"), c, y + 344, 2, RED, 1); self.face("portraits", self.sel, c, y + 64, 118, math.pi / 2)
 
     # ---- flow
     def press(self, k):
@@ -322,6 +335,12 @@ class Game:
         elif m == "title":
             if k in "lr": self.sel = (self.sel + (1 if k == "r" else -1)) % len(M["skins"]); self.audio.play("move")
             elif k in "ap": self.start()
+            elif k == "b": self.mode = "lang"
+        elif m == "lang":
+            if k in "lrud":
+                v = LANGS[k in "rd"]
+                if v != self.lang: self.lang = v; self.audio.play("move")
+            elif k in "ap": self.store["lang"] = self.lang; self.save(); self.mode = "title"; self.audio.play("ok")
         elif m == "play":
             if k == "p": self.mode = "pause"
         elif m == "pause":
@@ -349,10 +368,10 @@ class Game:
         if play and p.alive:
             k = self.lb[0]
             if k is p:
-                if not self.reign and sim.tick > 150: self.reign = 1; a.play("record", .7); self.toast = [80, "Artık kral sensin!"]
+                if not self.reign and sim.tick > 150: self.reign = 1; a.play("record", .7); self.toast = [80, self.say("Artık kral sensin!")]
             else:
                 if k.mass > p.mass + 15: self.reign = 0
-                if sim.tick == 200 and not self.toast: self.toast = [110, "Ok, kralı gösteriyor"]
+                if sim.tick == 200 and not self.toast: self.toast = [110, self.say("Ok, kralı gösteriyor")]
         for e in sim.ev:
             me = e[1] == 0 and not sim.demo
             if e[0] in ("eat", "pull"):
@@ -369,7 +388,7 @@ class Game:
                     rec = p.best > self.store.get("best", 0)
                     if rec: self.store["best"] = p.best; self.save()
                     a.play("record" if rec else "die"); self.over = {"best": p.best, "kills": p.kills, "loops": p.loops, "rank": self.rank, "rec": rec, "t": 0}; self.mode = "over"
-                elif e[2] == 0 and not sim.demo: a.play("cut"); self.toast = [90, "Kralı söktün, ipleri topla!"] if e[5] else [60, sim.snakes[e[1]].name + " söküldü"]
+                elif e[2] == 0 and not sim.demo: a.play("cut"); self.toast = [90, self.say("Kralı söktün, ipleri topla!")] if e[5] else [60, self.say(sim.snakes[e[1]].name) + self.say(" söküldü")]
                 elif play and abs(e[3] / U - self.cam[0]) < 400 and abs(e[4] / U - self.cam[1]) < 300: a.play("cut", .3)
         for e in self.fx: e["t"] += 1
         self.fx = [e for e in self.fx if e["t"] < e["d"]][-120:]
@@ -382,11 +401,12 @@ class Game:
         self.calls = 0; S.Color(self.r, 75, 48, 32, 255); S.Clear(self.r); self.world(); m = self.mode; c = self.W // 2; y = (self.H - 480) // 2
         if m in ("play", "pause"): self.hud()
         if m == "title": self.title()
+        elif m == "lang": self.lang_menu()
         elif m == "over" and self.over["t"] > 14: self.gameover()
         elif m == "pause": 
-            self.panel(c - 170, y + 110, 340, 260); self.text("Mola", c, y + 136, 4, RED, 1)
+            self.panel(c - 170, y + 110, 340, 260); self.text(self.say("Mola"), c, y + 136, 4, RED, 1)
             for i, (a, b) in enumerate((("Sol çubuk, yön tuşu", "Yön"), ("Sağ çubuk, A B X Y", "Hızlan"), ("Start", "Devam"), ("B", "Yılan seç"), ("Select", "Ses aç/kapat"), ("Menu", "Oyundan çık"))):
-                self.text(a, c - 146, y + 192 + i * 27, 1.5, WINE); self.text(b, c + 146, y + 192 + i * 27, 1.5, INK, 2)
+                self.text(self.say(a), c - 146, y + 192 + i * 27, 1.5, WINE); self.text(self.say(b), c + 146, y + 192 + i * 27, 1.5, INK, 2)
 
     def shot(self, path):
         """Development only: save the frame through Pillow."""

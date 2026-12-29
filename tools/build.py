@@ -210,7 +210,8 @@ for name, pcm in snd.items():
     with wave.open(str(B / f"{name}.wav"), "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(RATE); w.writeframes(pcm)
 
 # ---------------------------------------------------------------- pack
-meta = {"skins": [{"name": n, "pattern": ["ab".index(q) for q in CAST[i][6]], "rgb": [int(v) for v in hexc(a)]} for i, (n, a) in enumerate(SKINS)], "font": FONT}
+meta = {"skins": [{"name": n, "pattern": ["ab".index(q) for q in CAST[i][6]], "rgb": [int(v) for v in hexc(a)]} for i, (n, a) in enumerate(SKINS)], "font": FONT,
+        "en": json.loads((ROOT / "shared/en.json").read_text(encoding="utf-8"))}      # the English of every text in both versions
 def raw(name, im):
     if im.shape[2] == 3: im = np.dstack([im, np.full(im.shape[:2], 255, np.uint8)])
     (D / f"{name}.z").write_bytes(im.shape[1].to_bytes(2, "little") + im.shape[0].to_bytes(2, "little") + zlib.compress(im.tobytes(), 9))

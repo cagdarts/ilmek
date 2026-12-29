@@ -12,7 +12,12 @@ def go(n):
     for _ in range(n): g.tick(); g.draw(); G.S.Present(g.r); g.audio.pump()
 def shot(n): g.draw(); g.shot(os.path.join(OUT, n + ".png"))
 def ok(c, m): print(("  ok   " if c else "  HATA ") + m); assert c, m
-go(40); ev(3, 16, 1); ev(3, 16, 0); ok(g.sel == 1, "d-pad deseni degistirir"); shot("1-baslik")
+def tap(c): ev(1, c, 1); ev(1, c, 0)
+def hat(c, v): ev(3, c, v); ev(3, c, 0)
+go(40); ok(g.mode == "lang" and g.lang == "tr", "oyun dil menusuyle acilir"); shot("0-dil-tr"); hat(16, 1); ok(g.lang == "en" and g.mode == "lang", "sag tus Ingilizceye gecer"); shot("0-dil-en")
+hat(16, -1); ok(g.lang == "tr", "sol tus Turkceye doner"); tap(304); ok(g.mode == "title" and G.saved()["lang"] == "tr", "A dili secer ve kaydeder")
+tap(305); ok(g.mode == "lang", "yilan ekraninda B dil menusune doner"); tap(304)
+ev(3, 16, 1); ev(3, 16, 0); ok(g.sel == 1, "d-pad deseni degistirir"); shot("1-baslik")
 ev(1, 304, 1); ev(1, 304, 0); ok(g.mode == "play", "A oyunu baslatir")
 p = g.sim.snakes[0]; ev(3, 17, -1); go(30); ok(p.h == 768, "d-pad yukari yilani yukari cevirir"); ev(3, 17, 0)
 m = p.mass; ev(1, 304, 1); go(6); ok(p.boost == 1, "A basiliyken hizlanir"); ev(1, 309, 1); ev(1, 304, 0); go(2); ok(p.boost == 1, "iki tustan biri birakilinca hizlanma surer"); ev(1, 309, 0); go(2); ok(p.boost == 0, "tuslar birakilinca hizlanma biter")
@@ -69,7 +74,16 @@ for _ in range(N):
     a = time.perf_counter(); g.tick(); b = time.perf_counter(); g.draw(); G.S.Present(g.r); c = time.perf_counter(); ts += b - a; td += c - b; peak = max(peak, g.calls)
 print("  olcum: kural %.2f ms, cizim %.2f ms (bu Mac, yazilim cizici), en cok %d cizim cagrisi" % (ts / N * 1000, td / N * 1000, peak))
 ok(ts / N < .002, "kural adimi 2 ms altinda (cihazda ~10 kat yavaslikta bile 33 ms butcesine sigar)"); ok(peak < 700, "cizim cagrisi 700 altinda")
+# English: walk through every screen and collect what is drawn
+said = []; text = g.text; EN = G.M["en"]; g.text = lambda s, *a, **k: (said.append(str(s)), text(s, *a, **k))
+tap(305); hat(17, 1); tap(304); go(2); shot("8-title-en"); g.store["best"] = 37; go(2); tap(304); go(30); shot("9-play-en"); g.lb[0].mass += 500; go(2); tap(311); go(1); shot("10-pause-en"); tap(311)
+for s in g.sim.snakes[1:]: g.toast = [60, g.say(s.name) + g.say(" söküldü")]; go(1)
+for r in (True, False): g.mode = "over"; g.over = {"best": 88, "kills": 2, "loops": 3, "rank": 1, "rec": r, "t": 30}; go(1); shot("11-over-en")
+left = [s for s in said if EN.get(s, s) != s or s.upper() != s and set(s) & set("çğıöşüÇĞİÖŞÜ")]; ok(len(set(said)) > 60 and not left, "Ingilizcede Turkce metin kalmaz %s" % sorted(set(left)))
+ok(G.Game(seed=1, pad="/dev/null").lang == "en", "secilen dil sonraki aciliste hazir gelir"); g.text = text; g.home()
+glyph = lambda t: [c for c in t if c not in G.M["font"]]
+bad = [t for a, b in EN.items() for t in ("".join(G.UPPER.get(c, c.upper()) for c in a), b.upper()) if glyph(t)]; ok(not bad, "iki dilin butun harfleri yazi tipinde var %s" % bad)
 ev(1, 312, 1); ok(g.quit, "MENU cikar")
-for junk in (b"", b"null", b"[]", b"{", b"\xff\x00\xfe" * 50, b'{"skin": -1, "best": "x"}', b'{"best": [1], "skin": 1e99}', b"[" * 4000, b'{"best": true}'):
+for junk in (b"", b"null", b"[]", b"{", b"\xff\x00\xfe" * 50, b'{"skin": -1, "best": "x"}', b'{"best": [1], "skin": 1e99}', b"[" * 4000, b'{"best": true}', b'{"lang": "xx"}', b'{"lang": ["tr"]}'):
     open(os.environ["ILMEK_SAVE"], "wb").write(junk); assert G.saved() == {}, junk[:20]
-open(os.environ["ILMEK_SAVE"], "w").write('{"skin": 3, "best": 37}'); ok(G.saved() == {"skin": 3, "best": 37}, "bozuk kayit oyunu durdurmaz, saglam kayit okunur")
+open(os.environ["ILMEK_SAVE"], "w").write('{"skin": 3, "best": 37, "lang": "en"}'); ok(G.saved() == {"skin": 3, "best": 37, "lang": "en"}, "bozuk kayit oyunu durdurmaz, saglam kayit okunur")

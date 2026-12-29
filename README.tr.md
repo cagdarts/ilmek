@@ -38,6 +38,7 @@ Yumak ve düğme topladıkça uzarsın. Kafan bir rakibe ya da kilimin kenarına
 | Hızlan | Sağ çubuk, A B X Y ya da omuz tuşları | Fare tuşunu ya da Boşluk'u basılı tut |
 | Duraklat | START | P |
 | Ses | SELECT | M |
+| Dili değiştir | Yılan ekranında B | Yılan ekranında Esc ya da oyunun altındaki düğme |
 | Çık | MENU, sonra yeniden MENU | |
 
 Telefon ve tablette web sürümü ekranda bir çubuk ve hızlanma düğmesi gösterir.
@@ -50,7 +51,7 @@ Telefon ve tablette web sürümü ekranda bir çubuk ve hızlanma düğmesi gös
 
 PORTS bölümünde de görünsün istersen [device-ports](device-ports) klasörünün içindekileri `Roms/PORTS` içine kopyala.
 
-El konsolu sürümü Türkçe, web sürümü Türkçe ve İngilizce.
+İki sürüm de Türkçe ve İngilizce. Oyun açılınca dili sorar, son seçtiğin dil hazır gelir.
 
 ### Hangi modeller?
 
@@ -93,7 +94,7 @@ python3 tools/build.py      # çizimleri ve sesleri üretir, dist/ilmek.html dos
 bash tests/run_all.sh       # derler, test eder, dist/Ilmek-Anbernic.zip paketini yapar
 ```
 
-- `shared/rules.json`: iki sürümün ortak oyun kuralları.
+- `shared/rules.json`: iki sürümün ortak oyun kuralları. `shared/en.json`: İngilizce metinler.
 - `web/` tarayıcı sürümü, `device/` el konsolu sürümü: Python'un kendi kütüphanesi ve konsolda zaten bulunan SDL2.
 - `tools/`: bütün çizimleri ve sesleri kodla üretir.
 

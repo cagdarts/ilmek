@@ -40,6 +40,7 @@ Eat yarn and buttons to grow. If your head hits a rival or the edge of the rug, 
 | Boost | Right stick, A B X Y or shoulder buttons | Hold the mouse button or Space |
 | Pause | START | P |
 | Sound | SELECT | M |
+| Change language | B on the snake screen | Esc on the snake screen, or the button under the game |
 | Quit | MENU, then MENU again | |
 
 On a phone or tablet, the web version shows an on-screen stick and a boost button.
@@ -52,7 +53,7 @@ On a phone or tablet, the web version shows an on-screen stick and a boost butto
 
 To list it under PORTS as well, copy the contents of [device-ports](device-ports) into `Roms/PORTS`.
 
-The handheld version is in Turkish; the web version is in Turkish and English.
+Both versions are in Turkish and English. The game asks for the language when it opens, with your last choice already picked.
 
 ### Which models?
 
@@ -95,7 +96,7 @@ python3 tools/build.py      # draws the art, makes the sounds, writes dist/ilmek
 bash tests/run_all.sh       # builds, tests and packs dist/Ilmek-Anbernic.zip
 ```
 
-- `shared/rules.json` holds the game rules for both versions.
+- `shared/rules.json` holds the game rules for both versions, `shared/en.json` the English text.
 - `web/` is the browser version, `device/` is the handheld version: Python's standard library and the SDL2 already on the console.
 - `tools/` draws every picture and makes every sound in code.
 

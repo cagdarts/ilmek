@@ -45,7 +45,7 @@ def record(name, seed, t0, t1, keys=()):
     import main
     from PIL import Image
     steps = []
-    g = main.Game(seed, "/dev/null"); g.sel = seed % 8; pilot = Pilot(); frames = []; steer = [-1, 0]
+    g = main.Game(seed, "/dev/null"); g.sel = seed % 8; g.mode = "title"; pilot = Pilot(); frames = []; steer = [-1, 0]
     g.pad.want = lambda: steer[0]; g.pad.boost = lambda: steer[1]
     if not keys: g.start()
     b = ctypes.create_string_buffer(640 * 480 * 4); f = 0
