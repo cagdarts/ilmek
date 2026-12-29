@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const want = (ok, what) => { if (!ok) throw Error(what) }, GOOGLE = /googletagmanager|google-analytics|gtag/;
 want(!GOOGLE.test(read('web/index.html') + read('web/game.js') + read('dist/ilmek.html').replace(/[A-Za-z0-9+/=]{200,}/g, '')), 'analytics leaked into the downloadable game');
+want(!read('dist/ilmek.html').includes('id="me"') && read('web/site.html').includes('id="me"'), 'the link to the maker belongs on the website page only');
 const src = read('web/site.html'), code = src.slice(src.indexOf('>', src.indexOf('<script id="ga"')) + 1, src.indexOf('</script>', src.indexOf('<script id="ga"')));
 const win = {}, on = {}, added = []; let look;
 const document = { visibilityState: 'visible', addEventListener: (n, f) => on[n] = f, createElement: () => ({}), head: { append: s => added.push(s) } };

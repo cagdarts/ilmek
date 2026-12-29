@@ -6,6 +6,7 @@
 <style>
 #about{width:min(100%,960px);margin:56px auto 24px;text-align:left}#about p{text-align:left;max-width:64ch}#about h1{font-size:28px;line-height:1.2;margin:0 0 12px;color:#fff0c4;text-wrap:balance}
 #about a{color:#ffd257}#clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin:28px 0}#clips figure{margin:0}#clips video{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;background:#4b3020}#clips figcaption{margin-top:8px}
+#me{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;color:#c9ac7c;text-decoration:none}#me:hover,#me:focus-visible{color:#fff0c4;background:#3d2719}
 </style>
 <script id="ga">
 // Google Analytics 4 for this page only: visits, rounds and play time. The downloadable game and the handheld version never load it.
@@ -26,6 +27,8 @@ setInterval(look,250);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')return;look();if(sim){const s=fresh();if(s>0)event('game_away',{play_seconds:s})}})})();
 if(/^(www\.)?cagdasagirtas\.com$/.test(location.hostname)){const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id=G-JS7TTTR117';document.head.append(s)}
 </script>
+<!--SPLIT-->
+<a id="me" href="/" target="_blank" rel="noopener" data-tr="Yapan hakkında" data-en="About the maker">About the maker</a>
 <!--SPLIT-->
 <section id="about">
 <h1 data-tr="Reklamsız bir yılan arenası" data-en="A snake arena without the ads">A snake arena without the ads</h1>

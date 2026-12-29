@@ -4,13 +4,13 @@ const html = fs.readFileSync(path.join(__dirname, '../dist/ilmek.html'), 'utf8')
 async function run(lang, bad) {
   const said = new Set, any = () => new Proxy(function () {}, { get: (t, k) => k in t ? t[k] : k === Symbol.toPrimitive ? () => 0 : any(), set: (t, k, v) => (t[k] = v, true), apply: () => any() });
   const el = () => ({ style: {}, dataset: {}, firstElementChild: { style: {} }, addEventListener() {}, focus() {}, getContext: () => any(), getBoundingClientRect: () => ({ left: 0, top: 0, width: 640, height: 480 }) });
-  const ids = {}, win = {}, store = JSON.stringify({ lang, muted: true }), seen = { king: 0, over: 0 }; let kept = '{}';
+  const ids = {}, win = {}, store = JSON.stringify({ lang, muted: true }), seen = { king: 0, over: 0 }; let kept = '{}', clock = 1000;
   const document = { getElementById: k => ids[k] ||= el(), createElement: el, querySelectorAll: () => [], documentElement: {} };
   class Image { set src(u) { setImmediate(() => this.onload()) } }
   const probe = code.replace("s=s.toLocaleUpperCase(lang)", "said.add(s);s=s.toLocaleUpperCase(lang)");
   if (probe === code) throw Error('text() changed, update this test');
-  new Function('document', 'window', 'localStorage', 'Image', 'navigator', 'matchMedia', 'addEventListener', 'requestAnimationFrame', 'said', probe)(
-    document, win, { getItem: () => bad ?? store, setItem(k, v) { kept = v } }, Image, { language: lang }, () => ({ matches: false }), () => {}, () => {}, said);
+  new Function('document', 'window', 'localStorage', 'Image', 'navigator', 'matchMedia', 'addEventListener', 'requestAnimationFrame', 'said', 'Date', probe)(
+    document, win, { getItem: () => bad ?? store, setItem(k, v) { kept = v } }, Image, { language: lang }, () => ({ matches: false }), () => {}, () => {}, said, { now: () => clock += 7919 });      // the same rounds every time
   await new Promise(r => setTimeout(r, 50));
   const G = win.__ilmek, step = n => { for (let i = 0; i < n; i++) { G.tick(); G.draw(1); G.draw(.5) } };
   step(20); if (G.mode !== 'lang') throw Error('the language menu must come first');
