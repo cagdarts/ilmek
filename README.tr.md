@@ -128,4 +128,6 @@ Kurallar yalnızca tam sayılarla çalışır, bu yüzden JavaScript ve Python s
 
 [Çağdaş Ağırtaş](https://cagdasagirtas.com), Claude Code ile yaptı. Yumak çizimlerinde ve ses efektlerinde Codex'ten yardım alındı. Karakterler, çizimler, müzik ve sesler özgündür.
 
+Oynanışı Snake.io'dan esinlenmiştir. Kooapps ile bir bağlantısı yoktur.
+
 Konsol görseli bizim çizimimizdir. Anbernic ile bir bağlantısı yoktur. [MIT Lisansı](LICENSE).

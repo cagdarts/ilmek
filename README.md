@@ -130,4 +130,6 @@ The rules use whole numbers only, so the JavaScript and Python versions give exa
 
 Made by [Çağdaş Ağırtaş](https://cagdasagirtas.com) with Claude Code. Codex helped with the yarn art and sound effects. The characters, art, music and sounds are original.
 
+Gameplay inspired by Snake.io. Not affiliated with Kooapps.
+
 The console picture is our own drawing. Not affiliated with Anbernic. [MIT License](LICENSE).
