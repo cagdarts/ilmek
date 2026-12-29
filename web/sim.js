@@ -2,7 +2,7 @@
 function makeSim(R,COS){
 const SIN=COS.map((_,i)=>COS[(i-256)&1023]),U=R.unit,W=R.w*U,H=R.h*U,GAP=R.gap,FC=R.foodCell*U,OC=R.occCell*U;
 const {abs,min,max,floor}=Math,div=(a,b)=>floor(a/b),isqrt=x=>floor(Math.sqrt(x));
-const nodesFor=m=>min(R.nodeMax,R.nodeBase+isqrt(m*R.nodeK)),radiusFor=m=>min(R.rMax,R.rBase+div(isqrt(m),3));
+const nodesFor=m=>min(R.nodeMax,R.nodeBase+isqrt(m*R.nodeK)),radiusFor=m=>min(R.rMax,R.rBase+div(isqrt(m)*R.rStep,100));
 function inside(X,Y,px,py){let r=false,j=X.length-1;
   for(let i=0;i<X.length;i++){const yi=Y[i],yj=Y[j];
     if((yi>py)!==(yj>py)){const a=(X[j]-X[i])*(py-yi),b=(px-X[i])*(yj-yi);if(yj>yi?b<a:b>a)r=!r}
@@ -29,11 +29,11 @@ class Sim{
       if(!hit)break}
     s.alive=true;s.dead=0;s.x=x;s.y=y;s.h=s.want=this.rnd(8)*128;
     s.mass=R.startMass+(s.id||this.demo?this.rnd(60):0);
-    s.best=s.mass;s.boost=0;s.force=0;s.timer=0;s.cool=0;s.hunt=0;s.tx=div(W,2);s.ty=div(H,2);s.tick0=this.tick;
+    s.best=s.mass;s.grow=0;s.boost=0;s.force=0;s.timer=0;s.cool=0;s.hunt=0;s.tx=div(W,2);s.ty=div(H,2);s.tick0=this.tick;
     const c=COS[s.h],q=SIN[s.h],k=nodesFor(s.mass)*GAP;s.px=[];s.py=[];
     for(let i=k;i>=0;i--){s.px.push(x-c*i);s.py.push(y-q*i)}
     this.body(s)}
-  body(s){s.n=nodesFor(s.mass);s.r=radiusFor(s.mass);
+  body(s){s.n=nodesFor(s.mass);s.r=div(radiusFor(s.mass)*(100+s.grow),100);
     const keep=s.n*GAP+1;if(s.px.length>keep+64){s.px.splice(0,s.px.length-keep);s.py.splice(0,s.py.length-keep)}
     const nx=[],ny=[];let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity;
     for(let i=s.px.length-1;i>=0&&nx.length<s.n;i-=GAP){const x=s.px[i],y=s.py[i];nx.push(x);ny.push(y);a=min(a,x);b=min(b,y);c=max(c,x);d=max(d,y)}
@@ -46,6 +46,8 @@ class Sim{
   occupy(){const o=new Map;
     for(const s of this.snakes)if(s.alive){const b=1<<s.id;
       for(let i=0;i<s.nx.length;i++){const c=div(s.ny[i],OC)*128+div(s.nx[i],OC);o.set(c,(o.get(c)||0)|b)}
+      const m=(s.r-R.fatFrom)*U;                               // a thick body also fills the cells beside its middle line
+      if(m>0)for(let i=0;i<s.nx.length;i+=2)for(const [i1,j1] of [[-m,-m],[m,-m],[-m,m],[m,m]]){const c=div(s.ny[i]+j1,OC)*128+div(s.nx[i]+i1,OC);o.set(c,(o.get(c)||0)|b)}
       for(const k of s.boost?[8,16,24,32,40,48]:[8,16,24]){const c=div(s.y+SIN[s.h]*k,OC)*128+div(s.x+COS[s.h]*k,OC);o.set(c,(o.get(c)||0)|b)}}
     this.occ=o}
   blocked(s,h,d){h&=1023;const x=s.x+((COS[h]*d)>>2),y=s.y+((SIN[h]*d)>>2),m=24*U;
@@ -75,7 +77,7 @@ class Sim{
     if(rich>=20&&s.mass>40&&abs(s.tx-s.x)+abs(s.ty-s.y)>100*U)s.boost=1;   // race to a big spill
     if(best===null){s.timer--;
       if(s.timer<=0||abs(s.tx-s.x)+abs(s.ty-s.y)<80*U){s.timer=60;s.tx=150*U+this.rnd(W-300*U);s.ty=150*U+this.rnd(H-300*U)}}}
-  advance(s,auto){const rate=R.turnBase-(s.r-R.rBase);let d;
+  advance(s,auto){const rate=R.turnBase-div(s.r-R.rBase,2);let d;
     if(auto){if(s.force)d=s.force*rate;else{
       const dx=s.tx-s.x,dy=s.ty-s.y,c=COS[s.h],q=SIN[s.h],cr=c*dy-q*dx,dt=c*dx+q*dy;
       d=dt>0&&abs(cr)*8<dt?0:cr>=0?rate:-rate}}
@@ -101,6 +103,7 @@ class Sim{
   step(want=-1,boost=0){this.tick++;this.ev=[];const t=this.tick;
     if(t%2===0)this.occupy();
     const p=this.snakes[0];if(!this.demo){if(want>=0)p.want=want;p.boost=boost}
+    let king=null;for(const s of this.snakes)if(s.alive&&(!king||s.mass>king.mass))king=s;
     for(const s of this.snakes){
       if(!s.alive){if((s.id||this.demo)&&t-s.dead>R.respawn){s.kills=0;this.spawn(s)}continue}
       const auto=s.id>0||this.demo;
@@ -111,6 +114,7 @@ class Sim{
       else if(s.boost)s.boost=0;
       this.eat(s);
       if(s.cool>0)s.cool--;else if((t+s.id)%2===0)this.loop(s);
+      if(t%R.growTicks===0)s.grow=s===king?min(R.kingGrow,s.grow+1):max(0,s.grow-1);      // the king swells, a fallen king shrinks back
       this.body(s);if(s.mass>s.best)s.best=s.mass}
     const dead=[];
     for(const s of this.snakes){if(!s.alive)continue;
@@ -126,7 +130,7 @@ class Sim{
   ranking(){return this.snakes.filter(s=>s.alive).sort((a,b)=>b.mass-a.mass||a.id-b.id)}
   digest(){let h=2166136261;const add=v=>{h=Math.imul(h^(v|0),16777619)>>>0};
     add(this.tick);add(this.rng);add(this.nfood);
-    for(const s of this.snakes)for(const v of [s.alive?1:0,s.x,s.y,s.h,s.mass,s.kills,s.loops,s.px.length])add(v);
+    for(const s of this.snakes)for(const v of [s.alive?1:0,s.x,s.y,s.h,s.mass,s.kills,s.loops,s.r,s.grow,s.px.length])add(v);
     return h}
 }
 Sim.SIN=SIN;return Sim}

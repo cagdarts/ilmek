@@ -42,16 +42,29 @@ ok(a.alive, "kendi govdesi elemez")
 sim = Sim(5); p = sim.snakes[0]; q = sim.snakes[1]; put(q, p.x // U + 60, p.y // U, p.h, 60, sim); sim.think = lambda s: None
 for _ in range(20): sim.step(p.h)
 ok(p.alive, "yeni dogan yilan kisa sure dokunulmaz")
+sim = Sim(4); sim.think = lambda s: None; (a, b), sim.snakes = sim.snakes[:2], sim.snakes[:2]; sim.grid = {}; sim.nfood = 10 ** 6; put(a, 1600, 600, 0, 100, sim); put(b, 1600, 1800, 0, 400, sim); a0, b0 = a.r, b.r
+ok(b0 >= a0 * 3 // 2 and R["turnBase"] - (R["rMax"] * (100 + R["kingGrow"]) // 100 - R["rBase"]) // 2 > 10, "uzayan yilan belirgin kalinlasir (100 cm: %d, 400 cm: %d), en irisi de donebilir" % (a0, b0))
+def run(n):
+    jump = 0
+    for _ in range(n):
+        r = a.r, b.r
+        for s in (a, b): s.tx = 1600 * U; s.ty = (600 if s is a else 1800) * U
+        sim.step((a.h + 9) & 1023); jump = max(jump, abs(a.r - r[0]), abs(b.r - r[1]))
+    return jump
+j = run(100); ok(a.r == a0 and b.r == b0 * (100 + R["kingGrow"]) // 100 and j <= 1, "kral ucte birinden fazla irilesir (%d -> %d), birden degil yavasca" % (b0, b.r))
+b.mass = 90; a.mass = 100; run(100); ok(b.grow == 0 and a.grow == R["kingGrow"], "tac el degistirince irilik yeni krala gecer, eskisi kuculur")
 def balance(seed):
-    s = Sim(seed, 0, True); ages = []; walls = kills = loops = 0
+    s = Sim(seed, 0, True); ages = []; walls = kills = loops = 0; big = []
     for t in range(9000):
         s.step()
         for e in s.ev:
             if e[0] == "die": ages.append((s.tick - s.snakes[e[1]].tick0) / 30); walls += e[2] < 0; kills += e[2] >= 0
             loops += e[0] == "loop"
-    return ages, walls, kills, loops, s.ranking()[0].mass
+        if t > 900 and t % 90 == 0: L = s.ranking(); big.append((L[0].r / sorted(o.r for o in L[1:])[len(L) // 2 - 1], L[0].r / max(o.r for o in L[1:])))
+    return ages, walls, kills, loops, s.ranking()[0].mass, big
 with multiprocessing.get_context("fork").Pool(3) as pool: out = pool.map(balance, range(1, 7))
-ages = sum((o[0] for o in out), []); walls, kills, loops = (sum(o[i] for o in out) for i in (1, 2, 3)); tops = [o[4] for o in out]
+ages = sum((o[0] for o in out), []); walls, kills, loops = (sum(o[i] for o in out) for i in (1, 2, 3)); tops = [o[4] for o in out]; big = sum((o[5] for o in out), []); mid, second = (sorted(v[i] for v in big)[len(big) // 2] for i in (0, 1))
 ages.sort(); med = ages[len(ages) // 2]
 print("  denge (6 x 5 dk): ortanca bot omru %.0f sn, duvar olumu %d, eleme %d, bot ilmegi %d, liderler %s" % (med, walls, kills, loops, tops))
 ok(15 < med < 90, "botlar ne hemen oluyor ne hic olmuyor"); ok(walls < kills // 10, "botlar duvara nadiren carpar"); ok(all(150 < v < 3000 for v in tops), "lider boyu makul")
+ok(mid >= 1.5 and second >= 1.25, "kral boyundan belli: ortadaki yilanin %.2f, en kalin rakibin %.2f kati" % (mid, second))

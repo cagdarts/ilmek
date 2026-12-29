@@ -114,7 +114,7 @@ class Game:
         self.r = S.CreateRenderer(win, -1, 2 | 4) or S.CreateRenderer(win, -1, 1)
         if not self.r: sys.exit("Renderer: %s" % S.GetError())
         w, h = ctypes.c_int(), ctypes.c_int(); S.GetWindowSize(win, ctypes.byref(w), ctypes.byref(h))
-        self.W, self.H = w.value or 640, h.value or 480; print("ekran", self.W, self.H)
+        self.W, self.H = w.value or 640, h.value or 480; print("ILMEK", R["version"], "ekran", self.W, self.H)
         S.ShowCursor(0); S.DrawBlend(self.r, 1); self.calls = 0; self.texts = {}
         self.src = [[S.Rect(c * 64, r * 64, 64, 64) for c in range(8)] for r in range(8)]; self.dst = S.Rect()
         self.tex = {n: self.load(n) for n in ("atlas", "ground", "border", "wood", "faces", "portraits")}
@@ -203,8 +203,8 @@ class Game:
                     else: self.spr(5, c, x, y, 26 if v > 4 else 21 if v > 1 else 17)
         self.view = (ox, oy); shown = [s for s in sim.snakes if s.alive]
         for s in shown:
-            b = s.box
-            if b[0] // U < ox + W + 60 and b[1] // U < oy + H + 60 and b[2] // U > ox - 60 and b[3] // U > oy - 60: self.snake(s, ox, oy)
+            b = s.box; m = s.r * 4
+            if b[0] // U < ox + W + m and b[1] // U < oy + H + m and b[2] // U > ox - m and b[3] // U > oy - m: self.snake(s, ox, oy)
         for e in self.fx:
             p = e["t"] / e["d"]; k = e["k"]
             if k == "pull":
@@ -223,26 +223,27 @@ class Game:
         for s in shown:
             if s.id or sim.demo:
                 x = s.x // U - ox; y = s.y // U - oy
-                if 0 < x < W and 0 < y < H: king = bool(self.lb) and self.lb[0] is s; self.text(self.say("Kral ") + self.say(s.name) if king else self.say(s.name), x, y - s.r * (3.5 if king else 1.9) - 14, 1, WINE if king else INK, 1)
+                if 0 < x < W and 0 < y < H: king = bool(self.lb) and self.lb[0] is s; self.text(self.say("Kral ") + self.say(s.name) if king else self.say(s.name), x, y - (s.r * .8 + self.crown(s) if king else s.r * 1.9) - 14, 1, WINE if king else INK, 1)
 
     def snake(self, s, ox, oy):
-        X = [v // U - ox for v in s.nx]; Y = [v // U - oy for v in s.ny]; w = s.r * 64 / 27; W, H = self.W + 30, self.H + 30
+        X = [v // U - ox for v in s.nx]; Y = [v // U - oy for v in s.ny]; w = s.r * 64 / 27; m = -w; W, H = self.W + w, self.H + w; shut = (self.frame + s.id * 37) % 110 < 5
         pat = M["skins"][s.skin]["pattern"]; np = len(pat); k = s.skin; e = len(X) - 1; spr = self.spr; atan2 = math.atan2
         ghost = not self.sim.demo and self.sim.tick - s.tick0 < R["shield"]      # see-through: cannot hit or be hit yet
         if ghost:
             for n in ("atlas", "faces"): S.AlphaMod(self.tex[n], int(140 + 38 * math.sin(self.frame * .5)))
         for i in range(e, 0, -2):
-            if -30 < X[i] < W and -30 < Y[i] < H: spr(6, 4, X[i] + 3, Y[i] + 6, w * 1.08)
+            if m < X[i] < W and m < Y[i] < H: spr(6, 4, X[i] + 3, Y[i] + 6, w * 1.08)
         a = atan2(s.ny[e - 1] - s.ny[e], s.nx[e - 1] - s.nx[e]); q = s.r * 1.3
         spr(4, k, X[e] - math.cos(a) * q, Y[e] - math.sin(a) * q, w * .95, a)
         for i in range(e, 0, -1):
             x = X[i]; y = Y[i]
-            if -30 < x < W and -30 < y < H:
+            if m < x < W and m < y < H:
                 spr(pat[i % np], k, x, y, w * (.72 + .07 * (e - i)) if i > e - 4 else w, atan2(s.ny[i - 1] - s.ny[i], s.nx[i - 1] - s.nx[i]))
-        spr(6, 4, X[0] + 4, Y[0] + 8, w * 1.4); self.face("faces", k, X[0], Y[0], s.r * 3.8, s.h * math.pi / 512, (self.frame + s.id * 37) % 110 < 5)
+        spr(6, 4, X[0] + 4, Y[0] + 8, w * 1.4); self.face("portraits" if s.r > 28 and not shut else "faces", k, X[0], Y[0], s.r * 3.8, s.h * math.pi / 512, shut)      # big heads need the sharper picture
         if ghost:
             for n in ("atlas", "faces"): S.AlphaMod(self.tex[n], 255)
-        if self.lb and self.lb[0] is s: spr(6, 5, X[0], Y[0] - s.r * 2.3, s.r * 2.7)
+        if self.lb and self.lb[0] is s: c = self.crown(s); spr(6, 5, X[0], Y[0] - s.r * .95 - c / 2, c)
+    def crown(self, s): return min(s.r * 2.7, 72)         # stops growing before it hides what is ahead
 
     def border(self, ox, oy):
         W, H, w, h = self.W, self.H, R["w"], R["h"]; src = S.Rect(0, 0, 128, 96); d = S.Rect(); pivot = S.Rect(0, 93, 0, 0)
@@ -295,7 +296,8 @@ class Game:
         for v, s, x in (("tr", "TÜRKÇE", c - 248), ("en", "ENGLISH", c + 8)):
             on = v == self.lang; self.rect(x, y + 316, 240, 76, (255, 210, 87) if on else INK); self.rect(x + 5, y + 321, 230, 66, RED if on else (217, 189, 139))
             self.text(s, x + 120, y + 344, 4, (255, 240, 196) if on else INK, 1)
-        self.text(self.say("Yön: Seç   A: Tamam   Menu: Çık"), c, y + 424, 1.5, INK, 1)
+        self.text(self.say("Yön: Seç   A: Tamam   Menu: Çık"), c, y + 424, 1.5, INK, 1); self.version(c, y)
+    def version(self, c, y): self.text("v" + R["version"], c + 274, y + 440, 1.5, WINE, 2)      # from shared/rules.json
 
     def title(self):
         c = self.W // 2; y = (self.H - 480) // 2; f = self.frame; k = self.sel; s = M["skins"][k]; pat = s["pattern"]
@@ -317,7 +319,7 @@ class Game:
             x = c - 264 + 66 * i + 33; on = i == k
             if on: self.rect(x - 35, y + 312, 70, 82, RED); self.rect(x - 32, y + 315, 64, 76, (255, 210, 87))
             self.face("faces", i, x, y + 354 + (math.sin(f * .2) * 3 if on else 0), 66 if on else 54, math.pi / 2, (f + i * 23) % 130 < 5)
-        self.text(self.say("Yön: Seç   A: Başla   B: Dil   Menu: Çık"), c, y + 424, 1.5, INK, 1)
+        self.text(self.say("Yön: Seç   A: Başla   B: Dil   Menu: Çık"), c, y + 424, 1.5, INK, 1); self.version(c, y)
 
     def gameover(self):
         o = self.over; c = self.W // 2; y = (self.H - 480) // 2; self.panel(c - 170, y + 96, 340, 290)

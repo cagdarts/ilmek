@@ -14,12 +14,12 @@ GAP = R["gap"]; FC = R["foodCell"] * U; OC = R["occCell"] * U
 
 
 def nodes_for(m): return min(R["nodeMax"], R["nodeBase"] + isqrt(m * R["nodeK"]))
-def radius_for(m): return min(R["rMax"], R["rBase"] + isqrt(m) // 3)
+def radius_for(m): return min(R["rMax"], R["rBase"] + isqrt(m) * R["rStep"] // 100)
 
 
 class Snake:
     __slots__ = ("id skin name alive mass x y h want boost px py nx ny r n box force tx ty timer "
-                 "aggr cool tick0 kills loops best dead hunt").split()
+                 "aggr grow cool tick0 kills loops best dead hunt").split()
 
 
 class Sim:
@@ -60,14 +60,14 @@ class Sim:
             if not any((cy + j) * 128 + cx + i in self.occ for j in range(-n, n + 1) for i in range(-n, n + 1)): break
         s.alive = True; s.dead = 0; s.x = x; s.y = y; s.h = s.want = self.rnd(8) * 128
         s.mass = R["startMass"] + (self.rnd(60) if s.id or self.demo else 0)
-        s.best = s.mass; s.boost = 0; s.force = 0; s.timer = 0; s.cool = 0; s.hunt = 0
+        s.best = s.mass; s.grow = 0; s.boost = 0; s.force = 0; s.timer = 0; s.cool = 0; s.hunt = 0
         s.tx = W // 2; s.ty = H // 2; s.tick0 = self.tick
         c = COS[s.h]; q = SIN[s.h]; k = nodes_for(s.mass) * GAP
         s.px = [x - c * i for i in range(k, -1, -1)]; s.py = [y - q * i for i in range(k, -1, -1)]
         self.body(s)
 
     def body(self, s):
-        s.n = nodes_for(s.mass); s.r = radius_for(s.mass)
+        s.n = nodes_for(s.mass); s.r = radius_for(s.mass) * (100 + s.grow) // 100
         keep = s.n * GAP + 1
         if len(s.px) > keep + 64: del s.px[:len(s.px) - keep]; del s.py[:len(s.py) - keep]
         s.nx = s.px[-1::-GAP][:s.n]; s.ny = s.py[-1::-GAP][:s.n]
@@ -91,6 +91,10 @@ class Sim:
                 for x, y in zip(s.nx, s.ny):
                     c = y // OC * 128 + x // OC
                     o[c] = o.get(c, 0) | b
+                m = (s.r - R["fatFrom"]) * U                 # a thick body also fills the cells beside its middle line
+                if m > 0:
+                    for x, y in zip(s.nx[::2], s.ny[::2]):
+                        for c in ((y - m) // OC * 128 + (x - m) // OC, (y - m) // OC * 128 + (x + m) // OC, (y + m) // OC * 128 + (x - m) // OC, (y + m) // OC * 128 + (x + m) // OC): o[c] = o.get(c, 0) | b
                 for k in (8, 16, 24, 32, 40, 48) if s.boost else (8, 16, 24):                        # where this head is about to be
                     c = (s.y + SIN[s.h] * k) // OC * 128 + (s.x + COS[s.h] * k) // OC
                     o[c] = o.get(c, 0) | b
@@ -148,7 +152,7 @@ class Sim:
 
     # ---- movement
     def advance(self, s, auto):
-        rate = R["turnBase"] - (s.r - R["rBase"])
+        rate = R["turnBase"] - (s.r - R["rBase"]) // 2
         if auto:
             if s.force: d = s.force * rate
             else:
@@ -208,6 +212,9 @@ class Sim:
         if not self.demo:
             if want >= 0: p.want = want
             p.boost = boost
+        king = None
+        for s in self.snakes:
+            if s.alive and (king is None or s.mass > king.mass): king = s
         for s in self.snakes:
             if not s.alive:
                 if (s.id or self.demo) and t - s.dead > R["respawn"]: s.kills = 0; self.spawn(s)
@@ -223,6 +230,7 @@ class Sim:
             self.eat(s)
             if s.cool > 0: s.cool -= 1
             elif (t + s.id) % 2 == 0: self.loop(s)
+            if t % R["growTicks"] == 0: s.grow = min(R["kingGrow"], s.grow + 1) if s is king else max(0, s.grow - 1)      # the king swells, a fallen king shrinks back
             self.body(s)
             if s.mass > s.best: s.best = s.mass
         dead = []
@@ -256,7 +264,7 @@ class Sim:
             h = ((h ^ (v & 0xffffffff)) * 16777619) & 0xffffffff
         add(self.tick); add(self.rng); add(self.nfood)
         for s in self.snakes:
-            for v in (int(s.alive), s.x, s.y, s.h, s.mass, s.kills, s.loops, len(s.px)): add(v)
+            for v in (int(s.alive), s.x, s.y, s.h, s.mass, s.kills, s.loops, s.r, s.grow, len(s.px)): add(v)
         return h
 
 

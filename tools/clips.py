@@ -68,7 +68,8 @@ def record(name, seed, t0, t1, keys=()):
 
 if __name__ == "__main__":
     OUT.mkdir(exist_ok=True)
-    if len(sys.argv) > 2: print(json.dumps([scout(s) for s in range(int(sys.argv[1]), 97, int(sys.argv[2]))])); sys.exit()
+    if len(sys.argv) > 2: print(json.dumps([scout(s) for s in [*range(int(sys.argv[1]), 97, int(sys.argv[2]))] + [275] * (sys.argv[1] == "1")])); sys.exit()
+    # 275 is a round further on with a good loop
     n = max(2, (os.cpu_count() or 4) - 2)                 # plain processes, one per core
     ps = [subprocess.Popen([sys.executable, __file__, str(i + 1), str(n)], stdout=subprocess.PIPE) for i in range(n)]
     L, C = zip(*(q for p in ps for q in json.loads(p.communicate()[0])))

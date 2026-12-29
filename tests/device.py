@@ -79,7 +79,7 @@ said = []; text = g.text; EN = G.M["en"]; g.text = lambda s, *a, **k: (said.appe
 tap(305); hat(17, 1); tap(304); go(2); shot("8-title-en"); g.store["best"] = 37; go(2); tap(304); go(30); shot("9-play-en"); g.lb[0].mass += 500; go(2); tap(311); go(1); shot("10-pause-en"); tap(311)
 for s in g.sim.snakes[1:]: g.toast = [60, g.say(s.name) + g.say(" söküldü")]; go(1)
 for r in (True, False): g.mode = "over"; g.over = {"best": 88, "kills": 2, "loops": 3, "rank": 1, "rec": r, "t": 30}; go(1); shot("11-over-en")
-left = [s for s in said if EN.get(s, s) != s or s.upper() != s and set(s) & set("çğıöşüÇĞİÖŞÜ")]; ok(len(set(said)) > 60 and not left, "Ingilizcede Turkce metin kalmaz %s" % sorted(set(left)))
+left = [s for s in said if EN.get(s, s) != s or s.upper() != s and set(s) & set("çğıöşüÇĞİÖŞÜ")]; ok("v" + G.R["version"] in said, "surum numarasi ekranda (v%s)" % G.R["version"]); ok(len(set(said)) > 60 and not left, "Ingilizcede Turkce metin kalmaz %s" % sorted(set(left)))
 ok(G.Game(seed=1, pad="/dev/null").lang == "en", "secilen dil sonraki aciliste hazir gelir"); g.text = text; g.home()
 glyph = lambda t: [c for c in t if c not in G.M["font"]]
 bad = [t for a, b in EN.items() for t in ("".join(G.UPPER.get(c, c.upper()) for c in a), b.upper()) if glyph(t)]; ok(not bad, "iki dilin butun harfleri yazi tipinde var %s" % bad)

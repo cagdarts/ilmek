@@ -60,23 +60,25 @@ function drawWorld(al){
   for(let j=Math.max(0,Math.floor((oy-20)/F));j<=(oy+VH+20)/F;j++)for(let i=Math.max(0,Math.floor((ox-20)/F));i<=(ox+VW+20)/F;i++)
     for(const o of sim.grid.get(j*64+i)||[]){const x=o[0]/U-ox,y=o[1]/U-oy;o[2]===4?spr(6,o[3]%4,x,y,24):spr(5,o[3],x,y,o[2]>4?26:o[2]>1?21:17)}
   view=[ox,oy];shown=sim.snakes.filter(s=>s.alive);
-  for(const s of shown){const b=s.box;if(b[0]/U>ox+VW+60||b[1]/U>oy+VH+60||b[2]/U<ox-60||b[3]/U<oy-60)continue;snake(s,(1-al)*(s.boost?2:1),ox,oy,vis)}
+  for(const s of shown){const b=s.box;const m=s.r*4;if(b[0]/U>ox+VW+m||b[1]/U>oy+VH+m||b[2]/U<ox-m||b[3]/U<oy-m)continue;snake(s,(1-al)*(s.boost?2:1),ox,oy,vis)}
   for(const e of fx){const p=e.t/e.d;
     if(e.k==='pull'){const s=sim.snakes[e.id],x=e.x+(s.x/U-e.x)*p*p,y=e.y+(s.y/U-e.y)*p*p;spr(e.v===4?6:5,e.v===4?e.c%4:e.c,x-ox,y-oy,18*(1-p*.5),p*6)}
     if(e.k==='loop'){g.globalAlpha=1-p;g.strokeStyle='#fff7e0';g.lineWidth=7;g.setLineDash([14,9]);g.lineDashOffset=-e.t*3;g.beginPath();e.P.forEach((P,i)=>g[i?'lineTo':'moveTo'](P[0]-ox,P[1]-oy));g.closePath();g.stroke();g.setLineDash([]);g.globalAlpha=1}
     if(e.k==='die'){g.globalAlpha=1-p;for(let i=0;i<8;i++){const a=i*Math.PI/4+e.c,d=10+p*60;spr(6,6,e.x-ox+Math.cos(a)*d,e.y-oy+Math.sin(a)*d,14,a+p*3)}g.globalAlpha=1}
     if(e.k==='puff'){g.globalAlpha=.75*(1-p);spr(6,6,e.x-ox,e.y-oy,15*(1-p*.6),p*2);g.globalAlpha=1}
     if(e.k==='num'){g.globalAlpha=Math.min(1,2-2*p);text(e.s,e.x-ox,e.y-oy-p*36,3,'#7a1c1f',1);g.globalAlpha=1}}
-  for(const s of shown)if(s.id||sim.demo){const h=lerpPath(s,(1-al)*(s.boost?2:1)),x=h[0]-ox,y=h[1]-oy;if(vis(h[0],h[1],0))text(lb[0]===s?say('Kral ')+say(s.name):say(s.name),x,y-s.r*(lb[0]===s?3.5:1.9)-14,1,lb[0]===s?'#7a1c1f':'#2a1410',1)}}
+  for(const s of shown)if(s.id||sim.demo){const h=lerpPath(s,(1-al)*(s.boost?2:1)),x=h[0]-ox,y=h[1]-oy;if(vis(h[0],h[1],0))text(lb[0]===s?say('Kral ')+say(s.name):say(s.name),x,y-(lb[0]===s?s.r*.8+crown(s):s.r*1.9)-14,1,lb[0]===s?'#7a1c1f':'#2a1410',1)}}
 function lerpPath(s,back){const L=s.px.length-1,i=Math.floor(back),f=back-i,a=Math.max(0,L-i),b=Math.max(0,a-1);return[(s.px[a]*(1-f)+s.px[b]*f)/U,(s.py[a]*(1-f)+s.py[b]*f)/U]}
-function snake(s,back,ox,oy,vis){const P=[],w=s.r*C/27,pat=M.skins[s.skin].pattern,ghost=!sim.demo&&sim.tick-s.tick0<R.shield;g.globalAlpha=ghost?.55+.15*Math.sin(frame*.5):1;   // see-through: cannot hit or be hit yet
+function snake(s,back,ox,oy,vis){const P=[],w=s.r*C/27,m=w,shut=(frame+s.id*37)%110<5,pat=M.skins[s.skin].pattern,ghost=!sim.demo&&sim.tick-s.tick0<R.shield;g.globalAlpha=ghost?.55+.15*Math.sin(frame*.5):1;   // see-through: cannot hit or be hit yet
   for(let i=0;i<s.n;i++){if(s.px.length-1-back-i*R.gap<0)break;P.push(lerpPath(s,back+i*R.gap))}
-  for(let i=P.length-1;i>0;i-=2)if(vis(P[i][0],P[i][1],30))spr(6,4,P[i][0]-ox+3,P[i][1]-oy+6,w*1.08);
+  for(let i=P.length-1;i>0;i-=2)if(vis(P[i][0],P[i][1],m))spr(6,4,P[i][0]-ox+3,P[i][1]-oy+6,w*1.08);
   const an=i=>Math.atan2(P[i-1][1]-P[i][1],P[i-1][0]-P[i][0]),e=P.length-1;
   if(e>0){const a=an(e);spr(4,s.skin,P[e][0]-ox-Math.cos(a)*s.r*1.3,P[e][1]-oy-Math.sin(a)*s.r*1.3,w*.95,a)}
-  for(let i=e;i>0;i--)if(vis(P[i][0],P[i][1],30))spr(pat[i%pat.length],s.skin,P[i][0]-ox,P[i][1]-oy,w*(i>e-4?.72+.07*(e-i):1),an(i));
-  const hx=P[0][0]-ox,hy=P[0][1]-oy;spr(6,4,hx+4,hy+8,w*1.4);face('faces',s.skin,hx,hy,s.r*3.8,s.h*Math.PI/512,(frame+s.id*37)%110<5);
-  g.globalAlpha=1;if(lb[0]===s)spr(6,5,hx,hy-s.r*2.3,s.r*2.7)}
+  for(let i=e;i>0;i--)if(vis(P[i][0],P[i][1],m))spr(pat[i%pat.length],s.skin,P[i][0]-ox,P[i][1]-oy,w*(i>e-4?.72+.07*(e-i):1),an(i));
+  const hx=P[0][0]-ox,hy=P[0][1]-oy;spr(6,4,hx+4,hy+8,w*1.4);face(s.r>28&&!shut?'portraits':'faces',s.skin,hx,hy,s.r*3.8,s.h*Math.PI/512,shut);      // big heads need the sharper picture
+  
+  g.globalAlpha=1;if(lb[0]===s){const c=crown(s);spr(6,5,hx,hy-s.r*.95-c/2,c)}}
+const crown=s=>Math.min(s.r*2.7,72);           // stops growing before it hides what is ahead
 function border(ox,oy){const B=96,D=93,seg=(x,y,a,len)=>{g.save();g.translate(x-ox,y-oy);g.rotate(a);for(let i=0;i<len;i+=128){const w=Math.min(128,len-i);g.drawImage(img.border,0,0,w,B,i,-D,w,B)}g.restore()};
   // the band lies outside the field; its dark inner line is the edge that unravels you
   if(ox<60)seg(0,R.h,-Math.PI/2,R.h);if(ox+VW>R.w-60)seg(R.w,0,Math.PI/2,R.h);if(oy<60)seg(0,0,0,R.w);if(oy+VH>R.h-60)seg(R.w,R.h,Math.PI,R.w)}
@@ -105,7 +107,8 @@ function pick(v){if(v!==lang){setLang(v);play('move')}}
 function langMenu(){panel(190,16,260,88);text('İLMEK',VW/2,42,7,'#b8322a',1,true);panel(30,122,580,340);text('DİL / LANGUAGE',VW/2,150,3,'#b8322a',1);
   face('portraits',sel,VW/2,242+Math.sin(frame*.1)*3,128,Math.PI/2);
   for(const [v,s,x] of LANGS){const on=v===lang;g.fillStyle=on?'#ffd257':'#2a1410';g.fillRect(x,316,240,76);g.fillStyle=on?'#b8322a':'#d9bd8b';g.fillRect(x+5,321,230,66);text(s,x+120,344,4,on?'#fff0c4':'#2a1410',1)}
-  text(say('Dilini seç'),VW/2,424,1.5,'#2a1410',1)}
+  text(say('Dilini seç'),VW/2,424,1.5,'#2a1410',1);version()}
+const version=()=>text('v'+R.version,594,440,1.5,'#7a1c1f',2);      // from shared/rules.json
 function title(){
   panel(190,16,260,88);text('İLMEK',VW/2,42,7,'#b8322a',1,true);
   panel(30,122,580,340);const s=M.skins[sel],hx=292,hy=228+Math.sin(frame*.1)*3,pt=t=>{   // the chosen snake hangs over its own back, looking at you
@@ -118,7 +121,7 @@ function title(){
   g.fillStyle='#7a1c1f';g.fillRect(400,238,176,44);g.fillStyle=frame%60<42?'#b8322a':'#d0483c';g.fillRect(400,234,176,44);text(say('Başla'),488,246,3,'#fff0c4',1);
   for(let i=0;i<M.skins.length;i++){const x=SX+SW*i+SW/2,on=i===sel;if(on){g.fillStyle='#b8322a';g.fillRect(x-35,312,70,82);g.fillStyle='#ffd257';g.fillRect(x-32,315,64,76)}
     face('faces',i,x,354+(on?Math.sin(frame*.2)*3:0),on?66:54,Math.PI/2,(frame+i*23)%130<5)}
-  text(TOUCH?say('Yılanını seç, dokun'):say('Yılanına tıkla, sonra Başla   Esc: Dil'),VW/2,424,1.5,'#2a1410',1)}
+  text(TOUCH?say('Yılanını seç, dokun'):say('Yılanına tıkla, sonra Başla   Esc: Dil'),VW/2,424,1.5,'#2a1410',1);version()}
 function gameover(){panel(150,96,340,290);text(over.rec?say('Yeni rekor!'):say('Söküldün'),VW/2,126,4,'#b8322a',1);
   [['Boy',over.best+' cm'],['En iyi sıra',over.rank+(lang==='tr'?'.':'')],['Söküm',over.kills],['İlmek',over.loops],['Rekor',store.best+' cm']].forEach(([a,b],i)=>{text(say(a),184,184+i*27,2);text(''+b,456,184+i*27,2,'#7a1c1f',2)});
   for(const [x,s,c] of [[168,'Tekrar','#b8322a'],[326,'Yılan seç','#2b4a86']]){g.fillStyle='#2a1410';g.fillRect(x,331,146,40);g.fillStyle=c;g.fillRect(x,328,146,40);text(say(s),x+73,341,2,'#fff0c4',1)}

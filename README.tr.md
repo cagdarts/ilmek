@@ -6,7 +6,7 @@
   <a href="https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip"><b>⬇ Anbernic için indir</b></a><br>
   Ücretsiz · Açık kaynak (MIT) · Reklamsız · İnternetsiz çalışır · <a href="README.md">English</a>
 </p>
-<p align="center"><img src="docs/handheld.webp" width="720" alt="Mavi bir RG40XX H çiziminin ekranında İLMEK: Tavşan yılan kralı söküp ipini topluyor, çubuklar da birlikte oynuyor"></p>
+<p align="center"><img src="docs/handheld.webp" width="720" alt="Mavi bir RG40XX H çiziminin ekranında İLMEK: Köpekbalığı yılan, kral aksolotu söküp ipini topluyor, çubuklar da birlikte oynuyor"></p>
 
 ## Neden?
 
@@ -26,11 +26,11 @@ Yumak ve düğme topladıkça uzarsın. Kafan bir rakibe ya da kilimin kenarına
 
 **İlmek at.** Kendi gövdene değince yanmazsın. Halka kapanır, içinde kalanlar iki kat sayılır.
 
-<img src="docs/loop.webp" width="400" alt="Dökülen ipin çevresinde halka kapanıyor ve 36 puan geliyor">
+<img src="docs/loop.webp" width="400" alt="Dökülen ipin çevresinde halka kapanıyor ve 16 puan geliyor">
 
-**Kralı sök.** En uzun yılan taç takar, bir ok da nerede olduğunu gösterir. Önünü kesersen ipinin %90'ını döker.
+**Kralı sök.** En uzun yılan irileşir ve taç takar, bir ok da nerede olduğunu gösterir. Önünü kesersen ipinin %90'ını döker.
 
-<img src="docs/king.webp" width="400" alt="Köpekbalığı yılan, kral arıyı söküp ipini topluyor">
+<img src="docs/king.webp" width="400" alt="Köpekbalığı yılan, iri kral tavşanı söküp ipini topluyor">
 
 | | Anbernic | Tarayıcı |
 |---|---|---|
@@ -74,7 +74,6 @@ Başka bir modelde çalıştırdın mı? [Bize yaz](https://github.com/cagdarts/
 
 Sırada:
 
-- Kral yalnızca tacından değil, boyundan da belli olsun
 - Puan ve ilk 10 tablosu
 - Kilimde bonuslar, örneğin mıknatıs iğne
 - Kendi yılanını yap

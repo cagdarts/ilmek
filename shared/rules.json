@@ -1,4 +1,4 @@
-{"hz":30,"unit":256,"w":3200,"h":2400,"bots":9,"gap":3,"startMass":30,"minBoost":12,"boostEvery":15,
+{"version":"1.2.0","hz":30,"unit":256,"w":3200,"h":2400,"bots":9,"gap":3,"startMass":30,"minBoost":12,"boostEvery":15,
 "food":430,"foodCell":128,"occCell":32,"eatPad":14,"dropPct":60,"kingPct":90,"respawn":90,"loopMin":12,"loopSize":80,"loopCool":45,"loopMul":2,
-"nodeBase":8,"nodeK":12,"nodeMax":110,"rBase":12,"rMax":23,"turnBase":29,"huntMin":70,"shield":110,"clear":9,"skins":8,
+"nodeBase":8,"nodeK":12,"nodeMax":110,"rBase":8,"rStep":80,"rMax":30,"kingGrow":35,"growTicks":2,"fatFrom":14,"turnBase":31,"huntMin":70,"shield":110,"clear":9,"skins":8,
 "names":["Nakış","Püskül","Yumak","Çözgü","Atkı","Mekik","Kirman","Tığ","Keçe"]}

@@ -6,7 +6,7 @@
   <a href="https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip"><b>⬇ Download for Anbernic</b></a><br>
   Free · Open source (MIT) · No ads · Works offline · <a href="README.tr.md">Türkçe</a>
 </p>
-<p align="center"><img src="docs/handheld.webp" width="720" alt="İLMEK on a drawn blue RG40XX H: a bunny snake cuts the king and collects its yarn while the sticks move"></p>
+<p align="center"><img src="docs/handheld.webp" width="720" alt="İLMEK on a drawn blue RG40XX H: a shark snake cuts the axolotl king and collects its yarn while the sticks move"></p>
 
 ## Why
 
@@ -28,11 +28,11 @@ Eat yarn and buttons to grow. If your head hits a rival or the edge of the rug, 
 
 **Close a loop.** Touching your own body doesn't hurt you. It closes a loop, and everything inside counts twice.
 
-<img src="docs/loop.webp" width="400" alt="Closing a loop around dropped yarn for 36 points">
+<img src="docs/loop.webp" width="400" alt="Closing a loop around dropped yarn for 16 points">
 
-**Unseat the king.** The longest snake wears the crown, and an arrow shows where it is. Cut in front of it and it drops 90% of its yarn.
+**Unseat the king.** The longest snake swells up and wears the crown, and an arrow shows where it is. Cut in front of it and it drops 90% of its yarn.
 
-<img src="docs/king.webp" width="400" alt="A shark snake cuts the bee king and collects its yarn">
+<img src="docs/king.webp" width="400" alt="A shark snake cuts the big bunny king and collects its yarn">
 
 | | Anbernic | Browser |
 |---|---|---|
@@ -76,7 +76,6 @@ Got it running on another model? [Tell us](https://github.com/cagdarts/ilmek/iss
 
 Next up:
 
-- Make the king stand out by size, not only by its crown
 - Score and a top ten table
 - Bonuses on the rug, such as a magnet needle
 - Make your own snake

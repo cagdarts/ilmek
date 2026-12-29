@@ -32,6 +32,7 @@ async function run(lang, bad) {
     if (G.mode === 'over') { seen.over++; step(40); G.press('b') }
   }
   const text = [...said].join('|'), want = lang === 'tr' ? ['Başla', 'Kral ', 'Mola', 'Söküldün', 'Sen'] : ['Start', 'King ', 'Paused', 'Unraveled', 'You'];
+  want.push('v' + JSON.parse(fs.readFileSync(path.join(__dirname, '../shared/rules.json'), 'utf8')).version);
   for (const w of want) if (!text.includes(w)) throw Error(lang + ': never drawn: ' + w);
   if (!seen.king || !seen.over) throw Error('scenes not reached ' + JSON.stringify(seen));
   const EN = JSON.parse(fs.readFileSync(path.join(__dirname, '../shared/en.json'), 'utf8')), left = lang === 'en' ? [...said].filter(s => EN[s] && EN[s] !== s) : [];
