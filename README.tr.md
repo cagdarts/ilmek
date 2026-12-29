@@ -70,6 +70,29 @@ RG40XX H'de bir kare 8-15 ms sürüyor, sınır 33 ms. Oyun geniş ve kare ekran
 
 Başka bir modelde çalıştırdın mı? [Bize yaz](https://github.com/cagdarts/ilmek/issues), tabloyu güncelleyelim.
 
+## Yenilikler
+
+Sürüm numarası oyunun ilk iki ekranında yazar.
+
+**[1.2.0](https://github.com/cagdarts/ilmek/releases/tag/v1.2.0)** · 29 Aralık 2026
+- Kral yaklaşık üçte bir irileşir, artık boyundan da belli olur. Tacı kaybedince eski haline döner.
+- Her yılan uzadıkça daha çok kalınlaşır.
+- Oyunda sürüm numarası görünür.
+
+**[1.1.0](https://github.com/cagdarts/ilmek/releases/tag/v1.1.0)** · 29 Aralık 2026
+- Oyun dil menüsüyle açılır: Türkçe ya da English.
+- El konsolu sürümü baştan sona İngilizce de oynanır.
+
+**[1.0.2](https://github.com/cagdarts/ilmek/releases/tag/v1.0.2)** · 28 Aralık 2026
+- Bozulan kayıt dosyası artık oyunun açılmasını engellemez.
+- Tarayıcı sürümü dışarıya giden bütün bağlantıları kendisi engeller.
+
+**[1.0.1](https://github.com/cagdarts/ilmek/releases/tag/v1.0.1)** · 28 Aralık 2026
+- Tarayıcı sürümünde kral ekrana girince oyunun donması düzeltildi.
+
+**[1.0.0](https://github.com/cagdarts/ilmek/releases/tag/v1.0.0)** · 28 Aralık 2026
+- Tarayıcı ve Anbernic RG40XXH için herkese açık ilk sürüm.
+
 ## Yapılacaklar
 
 Sırada:

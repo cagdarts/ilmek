@@ -72,6 +72,29 @@ On the RG40XX H a frame takes 8 to 15 ms, out of the 33 ms available. The game f
 
 Got it running on another model? [Tell us](https://github.com/cagdarts/ilmek/issues) and we'll update the table.
 
+## What's new
+
+The version number is on the first two screens of the game.
+
+**[1.2.0](https://github.com/cagdarts/ilmek/releases/tag/v1.2.0)** · 29 December 2026
+- The king swells up by about a third, so you know it by its size too. It shrinks back when it loses the crown.
+- Every snake gets thicker as it grows.
+- The game shows its version number.
+
+**[1.1.0](https://github.com/cagdarts/ilmek/releases/tag/v1.1.0)** · 29 December 2026
+- The game opens with a language menu: Türkçe or English.
+- The handheld version is fully in English too.
+
+**[1.0.2](https://github.com/cagdarts/ilmek/releases/tag/v1.0.2)** · 28 December 2026
+- A damaged save file no longer keeps the game from opening.
+- The browser version blocks every outside connection by itself.
+
+**[1.0.1](https://github.com/cagdarts/ilmek/releases/tag/v1.0.1)** · 28 December 2026
+- Fixed the browser version freezing when the king came into view.
+
+**[1.0.0](https://github.com/cagdarts/ilmek/releases/tag/v1.0.0)** · 28 December 2026
+- First public version, for the browser and the Anbernic RG40XXH.
+
 ## Backlog
 
 Next up:
