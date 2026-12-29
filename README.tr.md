@@ -43,6 +43,8 @@ Yumak ve düğme topladıkça uzarsın. Kafan bir rakibe ya da kilimin kenarına
 
 Telefon ve tablette web sürümü ekranda bir çubuk ve hızlanma düğmesi gösterir.
 
+cagdasagirtas.com'daki sayfa ziyaretleri ve oynama süresini Google Analytics ile ölçer. İndirilen `ilmek.html` ve Anbernic sürümü hiçbir şey göndermez.
+
 ## Anbernic'e kurulum
 
 1. [Ilmek-Anbernic.zip](https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip) dosyasını indirip aç.

@@ -1,0 +1,22 @@
+// The website page counts rounds and play time; the downloadable game must stay without any outside connection.
+const fs = require('fs'), path = require('path'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+const want = (ok, what) => { if (!ok) throw Error(what) }, GOOGLE = /googletagmanager|google-analytics|gtag/;
+want(!GOOGLE.test(read('web/index.html') + read('web/game.js') + read('dist/ilmek.html').replace(/[A-Za-z0-9+/=]{200,}/g, '')), 'analytics leaked into the downloadable game');
+const src = read('web/site.html'), code = src.slice(src.indexOf('>', src.indexOf('<script id="ga"')) + 1, src.indexOf('</script>', src.indexOf('<script id="ga"')));
+const win = {}, on = {}, added = []; let look;
+const document = { visibilityState: 'visible', addEventListener: (n, f) => on[n] = f, createElement: () => ({}), head: { append: s => added.push(s) } };
+const load = host => new Function('window', 'document', 'location', 'setInterval', 'dataLayer', code)(win, document, { hostname: host }, f => look = f, win.dataLayer = []);
+load('cagdasagirtas.com'); want(added.length === 1, 'the tag must load on the website'); load('localhost'); want(added.length === 1, 'the tag must not load elsewhere');
+const events = () => win.dataLayer.filter(a => a[0] === 'event').map(a => [a[1], a[2]]), snake = () => ({ skin: 2, alive: true, dead: 0, best: 50, kills: 1, loops: 3 });
+const G = win.__ilmek = { mode: 'title', lang: 'tr', sim: { tick: 900, snakes: [snake()] } };
+look(); want(!events().length, 'the demo behind the menu is not a round');
+G.sim = { tick: 1, snakes: [snake()] }; G.mode = 'play'; look(); look();
+G.sim.tick = 300; document.visibilityState = 'hidden'; on.visibilitychange(); on.visibilitychange(); document.visibilityState = 'visible';
+G.mode = 'pause'; look(); G.mode = 'play'; look();
+G.sim.tick = 640; Object.assign(G.sim.snakes[0], { alive: false, dead: 630 }); G.mode = 'over'; look(); look();
+G.sim = { tick: 1, snakes: [snake()] }; G.mode = 'play'; look(); G.sim.tick = 90; G.mode = 'pause'; look(); G.sim = { tick: 0, snakes: [snake()] }; G.mode = 'title'; look();
+const E = events(), sum = r => E.filter(e => e[1].game_round === r).reduce((s, e) => s + (e[1].play_seconds || 0), 0);
+want(E.map(e => e[0]).join() === 'game_start,game_away,game_end,game_start,game_end', 'events: ' + E.map(e => e[0]));
+want(sum(1) === 21 && E[2][1].round_seconds === 21 && E[2][1].game_result === 'unraveled' && E[2][1].game_animal === 'frog', 'first round: ' + JSON.stringify(E[2]));
+want(sum(2) === 3 && E[4][1].game_result === 'quit', 'second round: ' + JSON.stringify(E[4]));
+console.log('  ok   olcum yalnizca site sayfasinda, sure ve sonuc dogru');

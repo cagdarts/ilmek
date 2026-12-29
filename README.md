@@ -45,6 +45,8 @@ Eat yarn and buttons to grow. If your head hits a rival or the edge of the rug, 
 
 On a phone or tablet, the web version shows an on-screen stick and a boost button.
 
+The page on cagdasagirtas.com measures visits and play time with Google Analytics. The downloadable `ilmek.html` and the Anbernic version send nothing.
+
 ## Install on an Anbernic
 
 1. Download [Ilmek-Anbernic.zip](https://github.com/cagdarts/ilmek/releases/latest/download/Ilmek-Anbernic.zip) and unzip it.
